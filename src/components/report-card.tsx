@@ -58,7 +58,7 @@ export function ReportCard({ student, scores, isStudentView = false }: ReportCar
   return (
     <div className="w-full">
       <div className="w-full max-w-[900px] mx-auto mb-4 flex justify-end">
-        <Link href={`/dashboard/results/print?studentId=${student.id}`} passHref>
+        <Link href={`/results/print?studentId=${student.id}`} passHref>
             <Button asChild>
             <a>
                 <Printer className="mr-2 h-4 w-4" />
@@ -74,7 +74,7 @@ export function ReportCard({ student, scores, isStudentView = false }: ReportCar
                 <Icons.logo className="w-16 h-16 text-primary" />
                 <div className="text-center">
                 <h1 className="text-[18px] font-bold text-primary">
-                    ANGUS FRASER INTERNATIONAL COLLEGE
+                    Angus Fraser International College
                 </h1>
                 <p>No 3 Dagba Shingu Road, Off George Akume Way</p>
                 <p>Makurdi, Benue State.</p>

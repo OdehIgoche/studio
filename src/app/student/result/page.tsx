@@ -41,7 +41,7 @@ export default function StudentResultPage() {
         (score) => score.studentId === foundStudent.id
       );
       if (foundScores.length > 0) {
-        router.push(`/dashboard/results/print?studentId=${foundStudent.id}`);
+        router.push(`/results/print?studentId=${foundStudent.id}`);
       } else {
         setError(`No scores found for ${foundStudent.name}. Please contact administration.`);
       }
