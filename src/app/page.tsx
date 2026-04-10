@@ -50,11 +50,20 @@ export default function LoginPage() {
             </Button>
           </form>
         </CardContent>
-        <CardFooter className="flex flex-col items-center justify-center text-xs gap-2 pt-4">
-          <Link href="#" className="hover:underline">Forgot password?</Link>
-          <Link href="/student/result" className="text-primary font-medium hover:underline">
-            Check your result as a student
-          </Link>
+        <CardFooter className="flex flex-col items-center justify-center gap-3 pt-4 text-sm">
+          <div className="text-xs flex gap-4">
+            <Link href="/signup" className="hover:underline">
+                New teacher? Create account
+            </Link>
+            <Link href="#" className="hover:underline text-muted-foreground">
+                Forgot password?
+            </Link>
+          </div>
+          <div className="w-full border-t mt-2 pt-3">
+            <Link href="/student/result" className="text-primary font-medium hover:underline text-xs w-full block text-center">
+                Check your result as a student
+            </Link>
+          </div>
         </CardFooter>
       </Card>
     </div>
