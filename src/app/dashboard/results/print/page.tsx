@@ -42,9 +42,9 @@ export default function PrintResult() {
         {/* HEADER */}
         <div className="flex justify-between items-center border-b-2 border-black p-2">
           <div className="flex items-center gap-2">
-            <Icons.logo className="w-16 h-16 text-black" />
+            <Icons.logo className="w-16 h-16" />
             <div className="text-center">
-              <h1 className="text-[18px] font-bold text-primary">
+              <h1 className="text-[18px] font-bold text-orange-600">
                 ANGUS FRASER COLLEGE MAKURDI
               </h1>
               <p>No 3 Dagba Shingu Road, Off George Akume Way</p>
@@ -80,7 +80,7 @@ export default function PrintResult() {
         {/* TABLE */}
         <table className="w-full border-collapse">
           <thead>
-            <tr className="border-b-2 border-black bg-muted/50">
+            <tr className="border-b-2 border-black">
               {[
                 "SUBJECTS", "CA1", "CA2", "CA3", "Exam", "Term Total", "Highest", "Lowest", "Average", "Position", "Grade", "Remark",
               ].map((h, i) => (
@@ -150,7 +150,7 @@ export default function PrintResult() {
         {/* COMMENTS */}
         <div className="border-t-2 border-black p-2 grid grid-cols-2 gap-4">
           <div>
-            <p className="font-bold">Class Teacher's Comment/Signature</p>
+            <p className="font-bold">Class Parent's Comment/Signature</p>
             <p className="text-xs italic min-h-[20px]">Good performance. Keep it up.</p>
             <div className="h-10 border-b border-black mt-2" />
           </div>
@@ -162,7 +162,7 @@ export default function PrintResult() {
         </div>
 
         {/* FOOTER */}
-        <div className="border-t-2 border-black text-center p-2 text-[11px] font-semibold">
+        <div className="border-t-2 border-black text-center p-2 text-[11px]">
           Key to Grading: A - Excellent (80 - 100), B - Very Good (65 -79), C - Credit (50 - 64), F-Fail (49 - 0)
         </div>
 
