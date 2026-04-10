@@ -10,17 +10,28 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { ReportCard } from "@/components/report-card";
 import { students, scores } from "@/lib/data";
 import type { Student } from "@/lib/types";
 
 export default function ResultsPage() {
-  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(students[0]?.id || null);
+  const [selectedClass, setSelectedClass] = useState<string | null>(null);
+  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(
+    null
+  );
 
-  const selectedStudent = students.find(s => s.id === selectedStudentId);
-  const studentScores = scores.filter(score => score.studentId === selectedStudentId);
-  
+  const selectedStudent = students.find((s) => s.id === selectedStudentId);
+  const studentScores = scores.filter(
+    (score) => score.studentId === selectedStudentId
+  );
+
   const groupedStudents = students.reduce((acc, student) => {
     const { class: className } = student;
     if (!acc[className]) {
@@ -30,53 +41,91 @@ export default function ResultsPage() {
     return acc;
   }, {} as Record<string, Student[]>);
 
-  // Sort class names for consistent order
-  const sortedClasses = Object.keys(groupedStudents).sort((a, b) => a.localeCompare(b));
+  const sortedClasses = Object.keys(groupedStudents).sort((a, b) =>
+    a.localeCompare(b)
+  );
 
+  const handleClassChange = (value: string) => {
+    setSelectedClass(value);
+    setSelectedStudentId(null); // Reset student selection when class changes
+  };
 
   return (
     <div className="space-y-6">
       <Card>
         <CardHeader>
           <CardTitle className="font-headline">Generate & View Reports</CardTitle>
+          <CardDescription>
+            Select a class, then a student to view and generate their report card.
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="max-w-xs">
+          <div className="grid md:grid-cols-2 gap-4 max-w-md">
+            <Select onValueChange={handleClassChange} value={selectedClass ?? ""}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select a class..." />
+              </SelectTrigger>
+              <SelectContent>
+                {sortedClasses.map((className) => (
+                  <SelectItem key={className} value={className}>
+                    {className}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
             <Select
               onValueChange={(value) => setSelectedStudentId(value)}
-              defaultValue={selectedStudentId ?? undefined}
+              value={selectedStudentId ?? ""}
+              disabled={!selectedClass}
             >
               <SelectTrigger>
                 <SelectValue placeholder="Select a student..." />
               </SelectTrigger>
               <SelectContent>
-                {sortedClasses.map((className) => (
-                    <SelectGroup key={className}>
-                        <SelectLabel>{className}</SelectLabel>
-                        {groupedStudents[className].map((student) => (
-                            <SelectItem key={student.id} value={student.id}>
-                                {student.name}
-                            </SelectItem>
-                        ))}
-                    </SelectGroup>
-                ))}
+                {selectedClass && groupedStudents[selectedClass] ? (
+                  <SelectGroup>
+                    <SelectLabel>{selectedClass}</SelectLabel>
+                    {groupedStudents[selectedClass].map((student) => (
+                      <SelectItem key={student.id} value={student.id}>
+                        {student.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                ) : (
+                  <div className="p-2 text-sm text-center text-muted-foreground">
+                    Please select a class first.
+                  </div>
+                )}
               </SelectContent>
             </Select>
           </div>
         </CardContent>
       </Card>
 
-      {selectedStudent && studentScores.length > 0 ? (
-        <ReportCard student={selectedStudent} scores={studentScores} />
-      ) : (
-        selectedStudentId && (
-            <Card>
-                <CardContent className="pt-6">
-                    <p>No scores found for {selectedStudent?.name}. Please enter scores first.</p>
-                </CardContent>
-            </Card>
+      {selectedStudentId ? (
+        selectedStudent && studentScores.length > 0 ? (
+          <ReportCard student={selectedStudent} scores={studentScores} />
+        ) : (
+          <Card>
+            <CardContent className="pt-6">
+              <p>
+                No scores found for {selectedStudent?.name}. Please enter scores
+                first.
+              </p>
+            </CardContent>
+          </Card>
         )
-      )}
+      ) : selectedClass ? (
+        <Card>
+          <CardContent className="pt-6">
+            <p>
+              Please select a student from {selectedClass} to view their report
+              card.
+            </p>
+          </CardContent>
+        </Card>
+      ) : null}
     </div>
   );
 }
