@@ -10,11 +10,12 @@ export default function PrintResult() {
   const studentId = searchParams.get('studentId');
 
   const student = students.find(s => s.id === studentId);
-  const studentScores = scores.filter(score => score.studentId === studentId);
 
   if (!student) {
     return <div className="p-4">Student not found. Please select a student from the results page.</div>;
   }
+
+  const studentScores = scores.filter(score => score.studentId === studentId);
 
   const reportData = studentScores.map(score => {
     const total = (score.ca1 ?? 0) + (score.ca2 ?? 0) + (score.ca3 ?? 0) + (score.exam ?? 0);
@@ -30,8 +31,8 @@ export default function PrintResult() {
     if (score >= 80) return { grade: "A", remark: "Excellent" };
     if (score >= 65) return { grade: "B", remark: "Very Good" };
     if (score >= 50) return { grade: "C", remark: "Credit" };
-    if (score < 49) return { grade: "F", remark: "Fail" };
-    return { grade: "D", remark: "Pass" }; // Should be between 49 and 50
+    if (score < 50) return { grade: "F", remark: "Fail" };
+    return { grade: "F", remark: "Fail" };
   };
 
   return (
@@ -43,7 +44,7 @@ export default function PrintResult() {
           <div className="flex items-center gap-2">
             <Icons.logo className="w-16 h-16 text-black" />
             <div className="text-center">
-              <h1 className="text-[18px] font-bold text-orange-600">
+              <h1 className="text-[18px] font-bold text-primary">
                 ANGUS FRASER COLLEGE MAKURDI
               </h1>
               <p>No 3 Dagba Shingu Road, Off George Akume Way</p>
@@ -79,7 +80,7 @@ export default function PrintResult() {
         {/* TABLE */}
         <table className="w-full border-collapse">
           <thead>
-            <tr className="border-b-2 border-black font-bold">
+            <tr className="border-b-2 border-black bg-muted/50">
               {[
                 "SUBJECTS", "CA1", "CA2", "CA3", "Exam", "Term Total", "Highest", "Lowest", "Average", "Position", "Grade", "Remark",
               ].map((h, i) => (
@@ -130,7 +131,7 @@ export default function PrintResult() {
           <p className="font-bold text-center mb-1">
             General character Traits - keys: 5 - Excellent, 4 - Very Good, 3 - Good, 2 - Fair, 1 - Poor
           </p>
-          <div className="grid grid-cols-3 gap-x-2 gap-y-1">
+          <div className="grid grid-cols-3 gap-2">
             <p>Punctuality: 4</p>
             <p>Sense of Responsibility: 3</p>
             <p>Organisational Ability: 4</p>
@@ -154,7 +155,7 @@ export default function PrintResult() {
             <div className="h-10 border-b border-black mt-2" />
           </div>
           <div>
-            <p className="font-bold">Class Parent's Comment/Signature</p>
+            <p className="font-bold">Class Teacher's Comment/Signature</p>
             <p className="text-xs italic min-h-[20px]">Good performance. Keep it up.</p>
             <div className="h-10 border-b border-black mt-2" />
           </div>
