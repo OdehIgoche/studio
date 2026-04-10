@@ -17,8 +17,8 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts"
-import { Users, Book, FileText } from "lucide-react"
-import { students, subjects, scores } from "@/lib/data"
+import { Users, FileText } from "lucide-react"
+import { students, scores } from "@/lib/data"
 
 const studentsByClass = students.reduce((acc, student) => {
   acc[student.class] = (acc[student.class] || 0) + 1;
@@ -34,7 +34,7 @@ const classPopulationData = Object.entries(studentsByClass).map(([className, cou
 export default function DashboardPage() {
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Students</CardTitle>
@@ -44,18 +44,6 @@ export default function DashboardPage() {
             <div className="text-2xl font-bold">{students.length}</div>
             <p className="text-xs text-muted-foreground">
               in the current academic year
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Subjects Offered</CardTitle>
-            <Book className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{subjects.length}</div>
-            <p className="text-xs text-muted-foreground">
-              across all grades
             </p>
           </CardContent>
         </Card>
