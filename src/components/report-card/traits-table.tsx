@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+
 
 const StarRating = ({ rating, onRatingChange, isStudentView }: { rating: number, onRatingChange: (rating: number) => void, isStudentView: boolean }) => {
   return (
@@ -8,7 +10,7 @@ const StarRating = ({ rating, onRatingChange, isStudentView }: { rating: number,
       {[1, 2, 3, 4, 5].map((star) => (
         <span
           key={star}
-          className={`text-2xl ${isStudentView ? 'cursor-default' : 'cursor-pointer'}`}
+          className={`text-lg print:text-base ${isStudentView ? 'cursor-default' : 'cursor-pointer'}`}
           style={{ color: star <= rating ? '#ffc107' : '#e4e5e9' }}
           onClick={() => !isStudentView && onRatingChange(star)}
         >
@@ -30,12 +32,14 @@ const initialTraits: Record<string, Trait[]> = {
         { name: "Attendance in Class", rating: 5 },
         { name: "Reliability", rating: 4 },
         { name: "Neatness", rating: 3 },
+        { name: "Honesty", rating: 5 },
     ],
     psychomotor: [
         { name: "Handwriting", rating: 4 },
         { name: "Games & Sports", rating: 3 },
         { name: "Handling of Tools", rating: 5 },
         { name: "Drawing & Painting", rating: 2 },
+        { name: "Musical Skills", rating: 3 },
     ]
 }
 
@@ -70,31 +74,37 @@ export function TraitsTable({ isStudentView, onTraitsChange }: { isStudentView: 
     const traitsString = 
 `Affective Traits: ${affectiveTraits.map(t => `${t.name} (${t.rating}/5)`).join(', ')}. Psychomotor Skills: ${psychomotorTraits.map(t => `${t.name} (${t.rating}/5)`).join(', ')}.`;
     onTraitsChange(traitsString);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const renderTraitRows = (traits: Trait[], category: 'affective' | 'psychomotor') => {
+    return traits.map((trait, index) => (
+      <TableRow key={trait.name} className="[&_td]:py-1">
+        <TableCell className="p-1">{trait.name}</TableCell>
+        <TableCell className="p-1">
+          <StarRating rating={trait.rating} onRatingChange={(r) => handleRatingChange(category, index, r)} isStudentView={isStudentView} />
+        </TableCell>
+      </TableRow>
+    ))
+  }
   
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+    <div className="grid grid-cols-2 gap-x-4">
       <div>
         <h3 className="font-headline text-base font-semibold mb-2">Affective Traits</h3>
-        <div className="space-y-2 rounded-lg border p-3">
-            {affectiveTraits.map((trait, index) => (
-                <div key={trait.name} className="flex items-center justify-between">
-                    <span className="text-sm">{trait.name}</span>
-                    <StarRating rating={trait.rating} onRatingChange={(r) => handleRatingChange('affective', index, r)} isStudentView={isStudentView} />
-                </div>
-            ))}
-        </div>
+        <Table className="border rounded-lg text-xs">
+          <TableBody>
+            {renderTraitRows(affectiveTraits, 'affective')}
+          </TableBody>
+        </Table>
       </div>
       <div>
         <h3 className="font-headline text-base font-semibold mb-2">Psychomotor Skills</h3>
-        <div className="space-y-2 rounded-lg border p-3">
-            {psychomotorTraits.map((trait, index) => (
-                <div key={trait.name} className="flex items-center justify-between">
-                    <span className="text-sm">{trait.name}</span>
-                    <StarRating rating={trait.rating} onRatingChange={(r) => handleRatingChange('psychomotor', index, r)} isStudentView={isStudentView} />
-                </div>
-            ))}
-        </div>
+         <Table className="border rounded-lg text-xs">
+          <TableBody>
+            {renderTraitRows(psychomotorTraits, 'psychomotor')}
+          </TableBody>
+        </Table>
       </div>
     </div>
   );

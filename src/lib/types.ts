@@ -10,6 +10,7 @@ export type Student = {
   name: string;
   admissionNo: string;
   class: string;
+  gender?: string;
 };
 
 export type Subject = {
@@ -25,4 +26,8 @@ export type Score = {
   ca2?: number;
   ca3?: number;
   exam?: number;
+  classAverage?: number;
+  highestInClass?: number;
+  lowestInClass?: number;
+  positionInClass?: number;
 };

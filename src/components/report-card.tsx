@@ -41,10 +41,10 @@ export function ReportCard({ student, scores, isStudentView = false }: ReportCar
 
   return (
     <>
-      <div className="w-full max-w-4xl mx-auto mb-4 flex justify-end no-print">
+      <div className="w-full max-w-5xl mx-auto mb-4 flex justify-end no-print">
         <Button onClick={() => window.print()}>Print Report</Button>
       </div>
-      <Card className="w-full max-w-4xl mx-auto" id="printable-report">
+      <Card className="w-full max-w-5xl mx-auto print:shadow-none print:border-none" id="printable-report">
         <style>
           {`
             @media print {
@@ -61,21 +61,29 @@ export function ReportCard({ student, scores, isStudentView = false }: ReportCar
                 width: 100%;
                 border: none;
                 box-shadow: none;
+                padding: 0;
+                margin: 0;
               }
               .no-print {
                   display: none !important;
               }
+              @page {
+                size: A4;
+                margin: 40px;
+              }
             }
           `}
         </style>
-        <CardHeader>
+        <CardHeader className="print:p-0">
           <ResultHeader />
         </CardHeader>
-        <CardContent className="space-y-8">
+        <CardContent className="space-y-4 print:p-0 print:space-y-2">
           <StudentInfo student={student} />
           <ResultTable reportData={reportData} />
           <SummaryCard reportData={reportData} />
-          <TraitsTable isStudentView={isStudentView} onTraitsChange={setCharacterTraits} />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+             <TraitsTable isStudentView={isStudentView} onTraitsChange={setCharacterTraits} />
+          </div>
           <CommentsSection 
             student={student} 
             scores={scores} 
@@ -83,7 +91,7 @@ export function ReportCard({ student, scores, isStudentView = false }: ReportCar
             isStudentView={isStudentView} 
           />
         </CardContent>
-        <CardFooter className="flex justify-between text-xs text-muted-foreground pt-6">
+        <CardFooter className="flex justify-between text-xs text-muted-foreground pt-4 print:pt-2">
           <p>Generated on: {new Date().toLocaleDateString()}</p>
           <p>Angus Fraser College Makurdi</p>
         </CardFooter>
