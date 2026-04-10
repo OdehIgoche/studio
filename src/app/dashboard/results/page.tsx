@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   Select,
   SelectContent,
@@ -18,8 +19,10 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { ReportCard } from "@/components/report-card";
+import { Button } from "@/components/ui/button";
 import { students, scores } from "@/lib/data";
 import type { Student } from "@/lib/types";
+import { Printer } from "lucide-react";
 
 export default function ResultsPage() {
   const [selectedClass, setSelectedClass] = useState<string | null>(null);
@@ -56,10 +59,10 @@ export default function ResultsPage() {
         <CardHeader>
           <CardTitle className="font-headline">Generate & View Reports</CardTitle>
           <CardDescription>
-            Select a class, then a student to view and generate their report card.
+            Select a class, then a student to view and generate their report card. Use the "Print View" button for a detailed, printable version.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-col md:flex-row gap-4">
           <div className="grid md:grid-cols-2 gap-4 max-w-md">
             <Select onValueChange={handleClassChange} value={selectedClass ?? ""}>
               <SelectTrigger>
@@ -100,6 +103,16 @@ export default function ResultsPage() {
               </SelectContent>
             </Select>
           </div>
+          {selectedStudentId && (
+            <Link href={`/dashboard/results/print?studentId=${selectedStudentId}`} passHref>
+              <Button asChild variant="outline">
+                <a>
+                  <Printer className="mr-2 h-4 w-4" />
+                  Print View
+                </a>
+              </Button>
+            </Link>
+          )}
         </CardContent>
       </Card>
 

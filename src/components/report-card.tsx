@@ -4,6 +4,8 @@ import { useState } from "react";
 import type { Student, Score } from "@/lib/types";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Button } from "./ui/button";
+import Link from "next/link";
+import { Printer } from "lucide-react";
 
 import { ResultHeader } from "./report-card/result-header";
 import { StudentInfo } from "./report-card/student-info";
@@ -42,38 +44,16 @@ export function ReportCard({ student, scores, isStudentView = false }: ReportCar
   return (
     <>
       <div className="w-full max-w-5xl mx-auto mb-4 flex justify-end no-print">
-        <Button onClick={() => window.print()}>Print Report</Button>
+        <Link href={`/dashboard/results/print?studentId=${student.id}`} passHref>
+            <Button asChild>
+            <a>
+                <Printer className="mr-2 h-4 w-4" />
+                Print Full Report
+            </a>
+            </Button>
+        </Link>
       </div>
       <Card className="w-full max-w-5xl mx-auto print:shadow-none print:border-none" id="printable-report">
-        <style>
-          {`
-            @media print {
-              body * {
-                visibility: hidden;
-              }
-              #printable-report, #printable-report * {
-                visibility: visible;
-              }
-              #printable-report {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                border: none;
-                box-shadow: none;
-                padding: 0;
-                margin: 0;
-              }
-              .no-print {
-                  display: none !important;
-              }
-              @page {
-                size: A4;
-                margin: 40px;
-              }
-            }
-          `}
-        </style>
         <CardHeader className="print:p-0">
           <ResultHeader />
         </CardHeader>
