@@ -154,7 +154,7 @@ export function ReportCard({ student, scores }: ReportCardProps) {
       </CardContent>
       <CardFooter className="flex justify-between text-xs text-muted-foreground">
         <p>Generated on: {new Date().toLocaleDateString()}</p>
-        <p>ScholarTrack Portal</p>
+        <p>Angus Fraser College Makurdi</p>
       </CardFooter>
     </Card>
   );

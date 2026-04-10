@@ -31,7 +31,7 @@ export default function LoginPage() {
           <div className="flex justify-center items-center mb-4">
              <Icons.logo className="h-8 w-8 text-primary" />
           </div>
-          <CardTitle className="font-headline text-2xl">ScholarTrack Portal</CardTitle>
+          <CardTitle className="font-headline text-2xl">Angus Fraser College Makurdi</CardTitle>
           <CardDescription>Enter your credentials to access your dashboard</CardDescription>
         </CardHeader>
         <CardContent>
