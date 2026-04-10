@@ -88,7 +88,7 @@ export function TraitsTable({ isStudentView, onTraitsChange }: { isStudentView: 
   }
   
   return (
-    <div className="grid grid-cols-2 gap-x-4">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div>
         <h3 className="font-headline text-base font-semibold mb-2">Affective Traits</h3>
         <Table className="border rounded-lg text-xs">

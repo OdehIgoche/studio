@@ -81,9 +81,7 @@ export function ReportCard({ student, scores, isStudentView = false }: ReportCar
           <StudentInfo student={student} />
           <ResultTable reportData={reportData} />
           <SummaryCard reportData={reportData} />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-             <TraitsTable isStudentView={isStudentView} onTraitsChange={setCharacterTraits} />
-          </div>
+          <TraitsTable isStudentView={isStudentView} onTraitsChange={setCharacterTraits} />
           <CommentsSection 
             student={student} 
             scores={scores} 
