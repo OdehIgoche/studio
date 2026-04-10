@@ -4,19 +4,35 @@ import { useState } from "react";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ReportCard } from "@/components/report-card";
 import { students, scores } from "@/lib/data";
+import type { Student } from "@/lib/types";
 
 export default function ResultsPage() {
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(students[0]?.id || null);
 
   const selectedStudent = students.find(s => s.id === selectedStudentId);
   const studentScores = scores.filter(score => score.studentId === selectedStudentId);
+  
+  const groupedStudents = students.reduce((acc, student) => {
+    const { class: className } = student;
+    if (!acc[className]) {
+      acc[className] = [];
+    }
+    acc[className].push(student);
+    return acc;
+  }, {} as Record<string, Student[]>);
+
+  // Sort class names for consistent order
+  const sortedClasses = Object.keys(groupedStudents).sort((a, b) => a.localeCompare(b));
+
 
   return (
     <div className="space-y-6">
@@ -34,10 +50,15 @@ export default function ResultsPage() {
                 <SelectValue placeholder="Select a student..." />
               </SelectTrigger>
               <SelectContent>
-                {students.map((student) => (
-                  <SelectItem key={student.id} value={student.id}>
-                    {student.name}
-                  </SelectItem>
+                {sortedClasses.map((className) => (
+                    <SelectGroup key={className}>
+                        <SelectLabel>{className}</SelectLabel>
+                        {groupedStudents[className].map((student) => (
+                            <SelectItem key={student.id} value={student.id}>
+                                {student.name}
+                            </SelectItem>
+                        ))}
+                    </SelectGroup>
                 ))}
               </SelectContent>
             </Select>
