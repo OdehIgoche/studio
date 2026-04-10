@@ -18,10 +18,10 @@ const formatPosition = (pos?: number) => {
 
 export function ResultTable({ reportData }: { reportData: ReportData[] }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="w-full">
       <h3 className="font-headline text-lg font-semibold mb-2 print:hidden">Academic Performance</h3>
       <div className="border rounded-lg">
-        <Table className="text-xs print:[&_td]:p-1 print:[&_th]:p-1 print:[&_td]:text-[10px] print:[&_th]:text-[10px] print:[&_th]:font-bold">
+        <Table className="w-full text-[10px] [&_th]:p-1 [&_td]:p-1 sm:text-xs print:[&_td]:p-1 print:[&_th]:p-1 print:[&_td]:text-[10px] print:[&_th]:text-[10px] print:[&_th]:font-bold">
             <TableHeader>
             <TableRow className="bg-muted/50">
                 <TableHead className="font-bold print:w-[150px]">Subject</TableHead>
