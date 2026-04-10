@@ -23,6 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 type ReportCardProps = {
   student: Student;
   scores: Score[];
+  isStudentView?: boolean;
 };
 
 const getGrade = (score: number) => {
@@ -45,7 +46,7 @@ function SubmitButton() {
   );
 }
 
-export function ReportCard({ student, scores }: ReportCardProps) {
+export function ReportCard({ student, scores, isStudentView = false }: ReportCardProps) {
   const { toast } = useToast();
   const [characterTraits, setCharacterTraits] = useState("A well-behaved and diligent student who shows respect for peers and teachers. Participates actively in class discussions.");
 
@@ -117,39 +118,41 @@ export function ReportCard({ student, scores }: ReportCardProps) {
             <div className="bg-muted p-3 rounded-lg"><strong>Position in Class:</strong> 1st of 30 (Placeholder)</div>
         </div>
 
-        <div className="mt-8 space-y-6">
-            <h3 className="font-headline text-lg font-semibold">General Comments & Feedback</h3>
-            
-            <form action={formAction} className="space-y-4">
-                <input type="hidden" name="studentId" value={student.id} />
-                <input type="hidden" name="studentData" value={JSON.stringify(student)} />
-                <input type="hidden" name="scoresData" value={JSON.stringify(scores)} />
-
-                <div className="space-y-2">
-                    <Label htmlFor="character-traits">Character & Behavioural Traits</Label>
-                    <Textarea
-                        id="character-traits"
-                        name="characterTraits"
-                        value={characterTraits}
-                        onChange={(e) => setCharacterTraits(e.target.value)}
-                        rows={3}
-                        placeholder="Describe student's character, behavior, and attitude."
-                    />
-                </div>
+        {!isStudentView && (
+            <div className="mt-8 space-y-6">
+                <h3 className="font-headline text-lg font-semibold">General Comments & Feedback</h3>
                 
-                <SubmitButton />
+                <form action={formAction} className="space-y-4">
+                    <input type="hidden" name="studentId" value={student.id} />
+                    <input type="hidden" name="studentData" value={JSON.stringify(student)} />
+                    <input type="hidden" name="scoresData" value={JSON.stringify(scores)} />
 
-                {state.feedback && (
-                  <Alert className="mt-4">
-                    <Terminal className="h-4 w-4" />
-                    <AlertTitle className="font-headline">AI Generated Feedback</AlertTitle>
-                    <AlertDescription>
-                      <p className="whitespace-pre-wrap">{state.feedback}</p>
-                    </AlertDescription>
-                  </Alert>
-                )}
-            </form>
-        </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="character-traits">Character & Behavioural Traits</Label>
+                        <Textarea
+                            id="character-traits"
+                            name="characterTraits"
+                            value={characterTraits}
+                            onChange={(e) => setCharacterTraits(e.target.value)}
+                            rows={3}
+                            placeholder="Describe student's character, behavior, and attitude."
+                        />
+                    </div>
+                    
+                    <SubmitButton />
+
+                    {state.feedback && (
+                    <Alert className="mt-4">
+                        <Terminal className="h-4 w-4" />
+                        <AlertTitle className="font-headline">AI Generated Feedback</AlertTitle>
+                        <AlertDescription>
+                        <p className="whitespace-pre-wrap">{state.feedback}</p>
+                        </AlertDescription>
+                    </Alert>
+                    )}
+                </form>
+            </div>
+        )}
 
       </CardContent>
       <CardFooter className="flex justify-between text-xs text-muted-foreground">

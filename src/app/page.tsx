@@ -13,6 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Icons } from "@/components/icons";
+import Link from "next/link";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -49,8 +50,11 @@ export default function LoginPage() {
             </Button>
           </form>
         </CardContent>
-        <CardFooter className="flex justify-center text-xs">
-          <p>Forgot password?</p>
+        <CardFooter className="flex flex-col items-center justify-center text-xs gap-2 pt-4">
+          <Link href="#" className="hover:underline">Forgot password?</Link>
+          <Link href="/student/result" className="text-primary font-medium hover:underline">
+            Check your result as a student
+          </Link>
         </CardFooter>
       </Card>
     </div>
