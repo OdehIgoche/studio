@@ -1,0 +1,28 @@
+export type NavItem = {
+  title: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+  disabled?: boolean;
+};
+
+export type Student = {
+  id: string;
+  name: string;
+  admissionNo: string;
+  class: string;
+};
+
+export type Subject = {
+  id: string;
+  name: string;
+};
+
+export type Score = {
+  studentId: string;
+  subjectId: string;
+  subjectName: string;
+  ca1?: number;
+  ca2?: number;
+  ca3?: number;
+  exam?: number;
+};
