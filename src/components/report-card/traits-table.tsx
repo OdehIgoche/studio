@@ -1,25 +1,8 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
-
-
-const StarRating = ({ rating, onRatingChange, isStudentView }: { rating: number, onRatingChange: (rating: number) => void, isStudentView: boolean }) => {
-  return (
-    <div className="flex">
-      {[1, 2, 3, 4, 5].map((star) => (
-        <span
-          key={star}
-          className={`text-lg print:text-base ${isStudentView ? 'cursor-default' : 'cursor-pointer'}`}
-          style={{ color: star <= rating ? '#ffc107' : '#e4e5e9' }}
-          onClick={() => !isStudentView && onRatingChange(star)}
-        >
-          {star <= rating ? '★' : '☆'}
-        </span>
-      ))}
-    </div>
-  );
-};
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 type Trait = {
     name: string;
@@ -81,8 +64,24 @@ export function TraitsTable({ isStudentView, onTraitsChange }: { isStudentView: 
     return traits.map((trait, index) => (
       <TableRow key={trait.name} className="[&_td]:py-1">
         <TableCell className="p-1">{trait.name}</TableCell>
-        <TableCell className="p-1">
-          <StarRating rating={trait.rating} onRatingChange={(r) => handleRatingChange(category, index, r)} isStudentView={isStudentView} />
+        <TableCell className="p-1 text-center">
+          {isStudentView ? (
+            <span className="text-sm">{trait.rating}</span>
+          ) : (
+             <Select
+                value={trait.rating.toString()}
+                onValueChange={(value) => handleRatingChange(category, index, parseInt(value))}
+             >
+                <SelectTrigger className="h-7 w-16 text-xs p-1 border-input focus:ring-0 bg-background">
+                    <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                    {[1, 2, 3, 4, 5].map(v => (
+                        <SelectItem key={v} value={v.toString()}>{v}</SelectItem>
+                    ))}
+                </SelectContent>
+             </Select>
+          )}
         </TableCell>
       </TableRow>
     ))
@@ -93,6 +92,12 @@ export function TraitsTable({ isStudentView, onTraitsChange }: { isStudentView: 
       <div>
         <h3 className="font-headline text-base font-semibold mb-2">Affective Traits</h3>
         <Table className="border rounded-lg text-xs">
+          <TableHeader>
+            <TableRow>
+              <TableHead className="p-1">Trait</TableHead>
+              <TableHead className="p-1 text-center">Rating (1-5)</TableHead>
+            </TableRow>
+          </TableHeader>
           <TableBody>
             {renderTraitRows(affectiveTraits, 'affective')}
           </TableBody>
@@ -101,6 +106,12 @@ export function TraitsTable({ isStudentView, onTraitsChange }: { isStudentView: 
       <div>
         <h3 className="font-headline text-base font-semibold mb-2">Psychomotor Skills</h3>
          <Table className="border rounded-lg text-xs">
+           <TableHeader>
+            <TableRow>
+              <TableHead className="p-1">Skill</TableHead>
+              <TableHead className="p-1 text-center">Rating (1-5)</TableHead>
+            </TableRow>
+          </TableHeader>
           <TableBody>
             {renderTraitRows(psychomotorTraits, 'psychomotor')}
           </TableBody>
