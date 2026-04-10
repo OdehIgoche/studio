@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -14,22 +15,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Icons } from "@/components/icons";
 import { students, scores } from "@/lib/data";
-import { ReportCard } from "@/components/report-card";
-import type { Student, Score } from "@/lib/types";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 export default function StudentResultPage() {
   const [admissionNo, setAdmissionNo] = useState("");
-  const [student, setStudent] = useState<Student | null>(null);
-  const [studentScores, setStudentScores] = useState<Score[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    setStudent(null);
-    setStudentScores([]);
 
     if (!admissionNo) {
         setError("Please enter an admission number.");
@@ -45,31 +41,14 @@ export default function StudentResultPage() {
         (score) => score.studentId === foundStudent.id
       );
       if (foundScores.length > 0) {
-        setStudent(foundStudent);
-        setStudentScores(foundScores);
+        router.push(`/dashboard/results/print?studentId=${foundStudent.id}`);
       } else {
-        setError(`No scores found for ${foundStudent.name}. Please enter scores first.`);
+        setError(`No scores found for ${foundStudent.name}. Please contact administration.`);
       }
     } else {
       setError("No student found with that admission number.");
     }
   };
-
-  if (student && studentScores.length > 0) {
-    return (
-        <div className="container mx-auto p-4 md:p-6 min-h-screen flex flex-col">
-            <div className="w-full">
-                <Button variant="outline" onClick={() => { setStudent(null); setAdmissionNo(""); }}>
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Check another result
-                </Button>
-            </div>
-            <div className="flex-grow flex items-center justify-center py-6">
-                <ReportCard student={student} scores={studentScores} isStudentView={true} />
-            </div>
-        </div>
-    );
-  }
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">

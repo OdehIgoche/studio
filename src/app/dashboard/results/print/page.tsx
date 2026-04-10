@@ -1,18 +1,28 @@
 "use client";
 
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { students, scores } from '@/lib/data';
 import { Icons } from '@/components/icons';
 import Image from 'next/image';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 export default function PrintResult() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const studentId = searchParams.get('studentId');
 
   const student = students.find(s => s.id === studentId);
 
   if (!student) {
-    return <div className="p-4">Student not found. Please select a student from the results page.</div>;
+    return (
+        <div className="flex flex-col items-center justify-center min-h-screen bg-background gap-4">
+            <p>Student not found. Please try again.</p>
+            <Link href="/student/result">
+                <Button>Check another result</Button>
+            </Link>
+        </div>
+    )
   }
 
   const studentScores = scores.filter(score => score.studentId === studentId);
@@ -42,9 +52,9 @@ export default function PrintResult() {
         {/* HEADER */}
         <div className="flex justify-between items-center border-b-2 border-black p-2">
           <div className="flex items-center gap-2">
-            <Icons.logo className="w-16 h-16" />
+            <Icons.logo className="w-16 h-16 text-primary" />
             <div className="text-center">
-              <h1 className="text-[18px] font-bold text-orange-600">
+              <h1 className="text-[18px] font-bold text-primary">
                 ANGUS FRASER COLLEGE MAKURDI
               </h1>
               <p>No 3 Dagba Shingu Road, Off George Akume Way</p>
@@ -80,11 +90,11 @@ export default function PrintResult() {
         {/* TABLE */}
         <table className="w-full border-collapse">
           <thead>
-            <tr className="border-b-2 border-black">
+            <tr className="border-b-2 border-black bg-muted/50">
               {[
                 "SUBJECTS", "CA1", "CA2", "CA3", "Exam", "Term Total", "Highest", "Lowest", "Average", "Position", "Grade", "Remark",
               ].map((h, i) => (
-                <th key={i} className="border border-black px-1 text-left">
+                <th key={i} className="border border-black px-1 text-left font-bold">
                   {h}
                 </th>
               ))}
@@ -150,7 +160,7 @@ export default function PrintResult() {
         {/* COMMENTS */}
         <div className="border-t-2 border-black p-2 grid grid-cols-2 gap-4">
           <div>
-            <p className="font-bold">Class Parent's Comment/Signature</p>
+            <p className="font-bold">Class Teacher's Comment/Signature</p>
             <p className="text-xs italic min-h-[20px]">Good performance. Keep it up.</p>
             <div className="h-10 border-b border-black mt-2" />
           </div>
@@ -162,19 +172,19 @@ export default function PrintResult() {
         </div>
 
         {/* FOOTER */}
-        <div className="border-t-2 border-black text-center p-2 text-[11px]">
+        <div className="border-t-2 border-black text-center p-2 text-[11px] font-bold">
           Key to Grading: A - Excellent (80 - 100), B - Very Good (65 -79), C - Credit (50 - 64), F-Fail (49 - 0)
         </div>
 
       </div>
-      {/* PRINT BUTTON */}
-      <div className="text-center p-4 print:hidden">
-        <button
-          onClick={() => window.print()}
-          className="bg-black text-white px-4 py-2 rounded"
-        >
+      {/* ACTION BUTTONS */}
+      <div className="text-center p-4 print:hidden flex justify-center gap-4">
+        <Button onClick={() => window.print()}>
           Print Result
-        </button>
+        </Button>
+        <Button variant="outline" onClick={() => router.push('/student/result')}>
+          Check Another Result
+        </Button>
       </div>
     </div>
   );
