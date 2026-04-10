@@ -2,15 +2,12 @@
 
 import { useState } from "react";
 import type { Student, Score } from "@/lib/types";
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Button } from "./ui/button";
 import Link from "next/link";
 import { Printer } from "lucide-react";
+import Image from "next/image";
 
-import { ResultHeader } from "./report-card/result-header";
-import { StudentInfo } from "./report-card/student-info";
-import { ResultTable, type ReportData } from "./report-card/result-table";
-import { SummaryCard } from "./report-card/summary-card";
+import { Icons } from "@/components/icons";
 import { TraitsTable } from "./report-card/traits-table";
 import { CommentsSection } from "./report-card/comments-section";
 
@@ -20,30 +17,47 @@ type ReportCardProps = {
   isStudentView?: boolean;
 };
 
-const getGrade = (score: number) => {
-  if (score >= 90) return { grade: "A+", remark: "Excellent" };
-  if (score >= 80) return { grade: "A", remark: "Very Good" };
-  if (score >= 70) return { grade: "B", remark: "Good" };
-  if (score >= 60) return { grade: "C", remark: "Credit" };
-  if (score >= 50) return { grade: "D", remark: "Pass" };
-  if (score >= 40) return { grade: "E", remark: "Fair" };
-  return { grade: "F", remark: "Fail" };
+export type ReportData = Score & {
+    total: number;
+    grade: string;
+    remark: string;
+}
+
+const getGradeAndRemark = (score: number) => {
+    if (score >= 80) return { grade: "A", remark: "Excellent" };
+    if (score >= 65) return { grade: "B", remark: "Very Good" };
+    if (score >= 50) return { grade: "C", remark: "Credit" };
+    if (score < 50) return { grade: "F", remark: "Fail" };
+    return { grade: "F", remark: "Fail" };
 };
 
+const formatPosition = (pos?: number) => {
+    if (!pos || pos === 0) return '-';
+    const j = pos % 10, k = pos % 100;
+    if (j == 1 && k != 11) return pos + "st";
+    if (j == 2 && k != 12) return pos + "nd";
+    if (j == 3 && k != 13) return pos + "rd";
+    return pos + "th";
+};
+
+
 export function ReportCard({ student, scores, isStudentView = false }: ReportCardProps) {
-  const [characterTraits, setCharacterTraits] = useState(
-    "Affective Traits: Punctuality (4/5), Attendance (5/5), Reliability (4/5), Neatness (3/5). Psychomotor Skills: Handwriting (4/5), Sports & Games (3/5), Handling of Tools (5/5), Drawing & Painting (2/5)."
-  );
+  const [characterTraits, setCharacterTraits] = useState("");
 
   const reportData: ReportData[] = scores.map(score => {
     const total = (score.ca1 ?? 0) + (score.ca2 ?? 0) + (score.ca3 ?? 0) + (score.exam ?? 0);
-    const { grade, remark } = getGrade(total);
+    const { grade, remark } = getGradeAndRemark(total);
     return { ...score, total, grade, remark };
   });
 
+  const grandTotal = reportData.reduce((acc, item) => acc + item.total, 0);
+  const average = reportData.length > 0 ? grandTotal / reportData.length : 0;
+  const totalSubjects = reportData.length;
+  const maxTotal = totalSubjects * 100;
+
   return (
-    <>
-      <div className="w-full max-w-5xl mx-auto mb-4 flex justify-end no-print">
+    <div className="w-full">
+      <div className="w-full max-w-[900px] mx-auto mb-4 flex justify-end">
         <Link href={`/dashboard/results/print?studentId=${student.id}`} passHref>
             <Button asChild>
             <a>
@@ -53,27 +67,106 @@ export function ReportCard({ student, scores, isStudentView = false }: ReportCar
             </Button>
         </Link>
       </div>
-      <Card className="w-full max-w-5xl mx-auto print:shadow-none print:border-none" id="printable-report">
-        <CardHeader className="print:p-0">
-          <ResultHeader />
-        </CardHeader>
-        <CardContent className="space-y-4 print:p-0 print:space-y-2">
-          <StudentInfo student={student} />
-          <ResultTable reportData={reportData} />
-          <SummaryCard reportData={reportData} />
-          <TraitsTable isStudentView={isStudentView} onTraitsChange={setCharacterTraits} />
-          <CommentsSection 
+      <div className="max-w-[900px] mx-auto border-2 border-black text-[12px] leading-tight font-sans bg-white text-black">
+        {/* HEADER */}
+        <div className="flex justify-between items-center border-b-2 border-black p-2">
+            <div className="flex items-center gap-2">
+                <Icons.logo className="w-16 h-16 text-primary" />
+                <div className="text-center">
+                <h1 className="text-[18px] font-bold text-primary">
+                    ANGUS FRASER COLLEGE MAKURDI
+                </h1>
+                <p>No 3 Dagba Shingu Road, Off George Akume Way</p>
+                <p>Makurdi, Benue State.</p>
+                <p>Phone: 07045050632</p>
+                <p>Email: info@angusfrasercollege.com</p>
+                <h2 className="font-bold mt-1">
+                    Termly Continuous Assessment Result
+                </h2>
+                </div>
+            </div>
+            <div className="w-20 h-20 border flex items-center justify-center relative">
+                <Image 
+                    data-ai-hint="student portrait"
+                    src={`https://picsum.photos/seed/${student.id}/80/80`}
+                    alt="Student passport" 
+                    width={80}
+                    height={80}
+                />
+            </div>
+        </div>
+
+        {/* STUDENT INFO */}
+        <div className="grid grid-cols-2 gap-x-4 border-b-2 border-black p-2">
+          <p><strong>Admission No:</strong> {student.admissionNo}</p>
+          <p><strong>Learner's Name:</strong> {student.name}</p>
+          <p><strong>Term:</strong> SECOND TERM</p>
+          <p><strong>Class:</strong> {student.class}</p>
+          <p><strong>Session:</strong> 2025/2026</p>
+          <p><strong>Gender:</strong> {student.gender}</p>
+        </div>
+
+        {/* TABLE */}
+        <table className="w-full border-collapse">
+          <thead>
+            <tr className="border-b-2 border-black bg-muted/50">
+              {[
+                "SUBJECTS", "CA1", "CA2", "CA3", "Exam", "Term Total", "Highest", "Lowest", "Average", "Position", "Grade", "Remark",
+              ].map((h, i) => (
+                <th key={i} className="border border-black px-1 text-left font-bold">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {reportData.map(item => (
+                <tr key={item.subjectId}>
+                  <td className="border border-black px-1">{item.subjectName}</td>
+                  <td className="border border-black px-1 text-center">{item.ca1?.toFixed(2) ?? '-'}</td>
+                  <td className="border border-black px-1 text-center">{item.ca2?.toFixed(2) ?? '-'}</td>
+                  <td className="border border-black px-1 text-center">{item.ca3?.toFixed(2) ?? '-'}</td>
+                  <td className="border border-black px-1 text-center">{item.exam?.toFixed(2) ?? '-'}</td>
+                  <td className="border border-black px-1 text-center font-bold">{item.total.toFixed(2)}</td>
+                  <td className="border border-black px-1 text-center">{item.highestInClass?.toFixed(2) ?? '-'}</td>
+                  <td className="border border-black px-1 text-center">{item.lowestInClass?.toFixed(2) ?? '-'}</td>
+                  <td className="border border-black px-1 text-center">{item.classAverage?.toFixed(2) ?? '-'}</td>
+                  <td className="border border-black px-1 text-center">{formatPosition(item.positionInClass)}</td>
+                  <td className="border border-black px-1 text-center">{item.grade}</td>
+                  <td className="border border-black px-1">{item.remark}</td>
+                </tr>
+            ))}
+          </tbody>
+        </table>
+
+        {/* SUMMARY */}
+        <div className="grid grid-cols-3 border-t-2 border-black p-2">
+          <p><strong>Number of Subjects:</strong> {totalSubjects}</p>
+          <p><strong>Scores Obtainable:</strong> {maxTotal.toFixed(2)}</p>
+          <p><strong>Scores Obtained:</strong> {grandTotal.toFixed(2)}</p>
+          <p><strong>Average:</strong> {average.toFixed(2)}</p>
+          <p><strong>Position:</strong> 9th</p>
+          <p><strong>Out of:</strong> 17</p>
+          <p><strong>Term Started:</strong> 12/01/2026</p>
+          <p><strong>Term Ended:</strong> 27/03/2026</p>
+          <p><strong>Next Term Begins:</strong> 20/04/2026</p>
+        </div>
+
+        <TraitsTable isStudentView={isStudentView} onTraitsChange={setCharacterTraits} />
+        
+        <CommentsSection 
             student={student} 
             scores={scores} 
             characterTraits={characterTraits} 
             isStudentView={isStudentView} 
           />
-        </CardContent>
-        <CardFooter className="flex justify-between text-xs text-muted-foreground pt-4 print:pt-2">
-          <p>Generated on: {new Date().toLocaleDateString()}</p>
-          <p>Angus Fraser College Makurdi</p>
-        </CardFooter>
-      </Card>
-    </>
+
+        {/* FOOTER */}
+        <div className="border-t-2 border-black text-center p-2 text-[11px] font-bold">
+          Key to Grading: A - Excellent (80 - 100), B - Very Good (65 -79), C - Credit (50 - 64), F-Fail (49 - 0)
+        </div>
+
+      </div>
+    </div>
   );
 }

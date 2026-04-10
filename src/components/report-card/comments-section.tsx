@@ -4,7 +4,6 @@ import { useFormState, useFormStatus } from "react-dom";
 import { useEffect, useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
 import { generateFeedbackAction, type FormState } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
@@ -13,7 +12,7 @@ import type { Student, Score } from "@/lib/types";
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" disabled={pending}>
+    <Button type="submit" disabled={pending} size="sm">
       {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
       Generate Comment
     </Button>
@@ -23,13 +22,13 @@ function SubmitButton() {
 type CommentsSectionProps = {
   student: Student;
   scores: Score[];
-  characterTraits: string; // The stringified version from TraitsTable
+  characterTraits: string;
   isStudentView?: boolean;
 };
 
 export function CommentsSection({ student, scores, characterTraits, isStudentView = false }: CommentsSectionProps) {
   const { toast } = useToast();
-  const [teacherComment, setTeacherComment] = useState("A well-behaved and diligent student who shows respect for peers and teachers. Participates actively in class discussions.");
+  const [teacherComment, setTeacherComment] = useState("Good performance. Keep it up.");
 
   const initialState: FormState = { message: "", feedback: null };
   const [state, formAction] = useFormState(generateFeedbackAction, initialState);
@@ -44,67 +43,42 @@ export function CommentsSection({ student, scores, characterTraits, isStudentVie
     }
   }, [state, toast]);
 
-  const principalComment = state.feedback ?? (isStudentView ? "Keep up the great work. We are proud of your progress this term." : null);
-
-  if (isStudentView) {
-      return (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4 border-t">
-              <div>
-                  <h3 className="font-headline text-base font-semibold mb-2">Principal's Comment</h3>
-                  <p className="text-sm p-3 bg-muted rounded-lg min-h-[80px]">
-                      {principalComment}
-                  </p>
-              </div>
-              <div>
-                  <h3 className="font-headline text-base font-semibold mb-2">Teacher's Comment</h3>
-                  <p className="text-sm p-3 bg-muted rounded-lg min-h-[80px]">
-                      {teacherComment}
-                  </p>
-              </div>
-          </div>
-      )
-  }
+  const principalComment = state.feedback ?? (isStudentView ? "Very good. Keep soaring." : null);
 
   return (
-    <div className="space-y-6 pt-6 border-t">
-      <h3 className="font-headline text-lg font-semibold">General Comments & Feedback</h3>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <form action={formAction} className="space-y-4">
+    <div className="border-t-2 border-black p-2 grid grid-cols-2 gap-4">
+      <div>
+        <p className="font-bold">Teacher's Comment/Signature</p>
+         {isStudentView ? (
+          <p className="text-xs italic min-h-[20px]">{teacherComment}</p>
+        ) : (
+          <Textarea
+            id="teacher-comment"
+            value={teacherComment}
+            onChange={(e) => setTeacherComment(e.target.value)}
+            rows={2}
+            placeholder="Enter teacher's comments here."
+            className="mt-1 text-xs italic min-h-[20px] p-1"
+          />
+        )}
+        <div className="h-10 border-b border-black mt-2" />
+      </div>
+       <div>
+        <form action={formAction} className="space-y-1">
           <input type="hidden" name="studentId" value={student.id} />
           <input type="hidden" name="studentData" value={JSON.stringify(student)} />
           <input type="hidden" name="scoresData" value={JSON.stringify(scores)} />
           <input type="hidden" name="characterTraits" value={characterTraits} />
           <input type="hidden" name="teacherComments" value={teacherComment} />
 
-          <div>
-            <Label>Principal's Comment</Label>
-            <div className="mt-2">
-                <SubmitButton />
-            </div>
-          </div>
-
-          {principalComment && (
-            <Textarea
-              readOnly
-              value={principalComment}
-              className="mt-4"
-              rows={4}
-            />
-          )}
+          <p className="font-bold">Principal's Comment/Signature</p>
+          <p className="text-xs italic min-h-[20px]">
+            {principalComment ?? (isStudentView ? "" : "AI-generated comment will appear here.")}
+          </p>
+          <div className="h-10 border-b border-black mt-2" />
+          
+          {!isStudentView && <div className="pt-1"><SubmitButton /></div>}
         </form>
-
-        <div>
-          <Label htmlFor="teacher-comment">Teacher's Comment</Label>
-          <Textarea
-            id="teacher-comment"
-            value={teacherComment}
-            onChange={(e) => setTeacherComment(e.target.value)}
-            rows={4}
-            placeholder="Enter teacher's comments here."
-            className="mt-2"
-          />
-        </div>
       </div>
     </div>
   );
