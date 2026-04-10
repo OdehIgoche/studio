@@ -50,31 +50,29 @@ export default function PrintResult() {
       <div className="max-w-[900px] mx-auto border-2 border-black text-[12px] leading-tight">
 
         {/* HEADER */}
-        <div className="flex justify-between items-center border-b-2 border-black p-2">
-          <div className="flex items-center gap-2">
-            <Icons.logo className="w-16 h-16 text-primary" />
-            <div className="text-center">
-              <h1 className="text-[18px] font-bold text-primary">
-                Angus Fraser International College
-              </h1>
-              <p>No 3 Dagba Shingu Road, Off George Akume Way</p>
-              <p>Makurdi, Benue State.</p>
-              <p>Phone: 07045050632</p>
-              <p>Email: info@angusfrasercollege.com</p>
-              <h2 className="font-bold mt-1">
+        <div className="flex items-center justify-between border-b-2 border-black p-2">
+            <Icons.logo className="w-16 h-16 text-primary flex-shrink-0" />
+            <div className="flex-grow text-center px-2">
+                <h1 className="text-[18px] font-bold text-orange-600">
+                ANGUS FRASER COLLEGE MAKURDI
+                </h1>
+                <p>No 3 Dagba Shingu Road, Off George Akume Way</p>
+                <p>Makurdi, Benue State.</p>
+                <p>Phone: 07045050632</p>
+                <p>Email: info@angusfrasercollege.com</p>
+                <h2 className="font-bold mt-1">
                 Termly Continuous Assessment Result
-              </h2>
+                </h2>
             </div>
-          </div>
-          <div className="w-20 h-20 border flex items-center justify-center relative">
-            <Image 
-                data-ai-hint="student portrait"
-                src={`https://picsum.photos/seed/${student.id}/80/80`}
-                alt="Student passport" 
-                width={80}
-                height={80}
-            />
-          </div>
+            <div className="w-20 h-20 border flex items-center justify-center relative flex-shrink-0">
+                <Image 
+                    data-ai-hint="student portrait"
+                    src={`https://picsum.photos/seed/${student.id}/80/80`}
+                    alt="Student passport" 
+                    width={80}
+                    height={80}
+                />
+            </div>
         </div>
 
         {/* STUDENT INFO */}
@@ -160,13 +158,13 @@ export default function PrintResult() {
         {/* COMMENTS */}
         <div className="border-t-2 border-black p-2 grid grid-cols-2 gap-4">
           <div>
-            <p className="font-bold">Principal's Comment/Signature</p>
-            <p className="text-xs italic min-h-[20px]">Very good. Keep soaring.</p>
+            <p className="font-bold">Class Teacher's Comment/Signature</p>
+            <p className="text-xs italic min-h-[20px]">Good performance. Keep it up.</p>
             <div className="h-10 border-b border-black mt-2" />
           </div>
           <div>
-            <p className="font-bold">Class Teacher's Comment/Signature</p>
-            <p className="text-xs italic min-h-[20px]">Good performance. Keep it up.</p>
+            <p className="font-bold">Principal's Comment/Signature</p>
+            <p className="text-xs italic min-h-[20px]">Very good. Keep soaring.</p>
             <div className="h-10 border-b border-black mt-2" />
           </div>
         </div>
