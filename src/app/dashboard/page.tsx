@@ -20,15 +20,16 @@ import {
 import { Users, Book, FileText } from "lucide-react"
 import { students, subjects, scores } from "@/lib/data"
 
-const chartData = [
-  { name: 'A+', count: 5 },
-  { name: 'A', count: 12 },
-  { name: 'B', count: 25 },
-  { name: 'C', count: 18 },
-  { name: 'D', count: 8 },
-  { name: 'E', count: 3 },
-  { name: 'F', count: 1 },
-];
+const studentsByClass = students.reduce((acc, student) => {
+  acc[student.class] = (acc[student.class] || 0) + 1;
+  return acc;
+}, {} as Record<string, number>);
+
+const classPopulationData = Object.entries(studentsByClass).map(([className, count]) => ({
+  name: className,
+  count: count,
+})).sort((a, b) => a.name.localeCompare(b.name));
+
 
 export default function DashboardPage() {
   return (
@@ -74,18 +75,18 @@ export default function DashboardPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline">Overall Grade Distribution</CardTitle>
+          <CardTitle className="font-headline">Student Population by Class</CardTitle>
           <CardDescription>
-            An overview of student performance in the last term.
+            A breakdown of the number of students in each class.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="h-[350px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData}>
+              <BarChart data={classPopulationData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="name" />
-                <YAxis />
+                <YAxis allowDecimals={false} />
                 <Tooltip
                   contentStyle={{
                     background: "hsl(var(--background))",
