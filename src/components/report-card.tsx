@@ -1,24 +1,16 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
-import { useEffect, useState } from "react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Terminal, Sparkles, Loader2 } from "lucide-react";
-import { generateFeedbackAction, type FormState } from "@/lib/actions";
+import { useState } from "react";
 import type { Student, Score } from "@/lib/types";
-import { useToast } from "@/hooks/use-toast";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { Button } from "./ui/button";
+
+import { ResultHeader } from "./report-card/result-header";
+import { StudentInfo } from "./report-card/student-info";
+import { ResultTable, type ReportData } from "./report-card/result-table";
+import { SummaryCard } from "./report-card/summary-card";
+import { TraitsTable } from "./report-card/traits-table";
+import { CommentsSection } from "./report-card/comments-section";
 
 type ReportCardProps = {
   student: Student;
@@ -36,129 +28,66 @@ const getGrade = (score: number) => {
   return { grade: "F", remark: "Fail" };
 };
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <Button type="submit" disabled={pending}>
-      {pending ? <Loader2 className="animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-      Generate Feedback
-    </Button>
-  );
-}
-
 export function ReportCard({ student, scores, isStudentView = false }: ReportCardProps) {
-  const { toast } = useToast();
-  const [characterTraits, setCharacterTraits] = useState("A well-behaved and diligent student who shows respect for peers and teachers. Participates actively in class discussions.");
+  const [characterTraits, setCharacterTraits] = useState(
+    "Affective Traits: Punctuality (4/5), Attendance (5/5), Reliability (4/5), Neatness (3/5). Psychomotor Skills: Handwriting (4/5), Sports & Games (3/5), Handling of Tools (5/5), Drawing & Painting (2/5)."
+  );
 
-  const initialState: FormState = { message: "", feedback: null };
-  const [state, formAction] = useFormState(generateFeedbackAction, initialState);
-
-  useEffect(() => {
-    if (state.message && state.message !== "Feedback generated successfully.") {
-      toast({
-        variant: "destructive",
-        title: "An error occurred",
-        description: state.message,
-      });
-    }
-  }, [state, toast]);
-
-  const reportData = scores.map(score => {
+  const reportData: ReportData[] = scores.map(score => {
     const total = (score.ca1 ?? 0) + (score.ca2 ?? 0) + (score.ca3 ?? 0) + (score.exam ?? 0);
     const { grade, remark } = getGrade(total);
     return { ...score, total, grade, remark };
   });
 
-  const grandTotal = reportData.reduce((acc, item) => acc + item.total, 0);
-  const average = reportData.length > 0 ? grandTotal / reportData.length : 0;
-  
   return (
-    <Card className="w-full">
-      <CardHeader>
-        <CardTitle className="font-headline text-2xl">Termly Report Card</CardTitle>
-        <CardDescription>
-          Report for {student.name} ({student.admissionNo}) - Class: {student.class}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="font-bold">Subject</TableHead>
-                <TableHead className="text-center">CA1 (20)</TableHead>
-                <TableHead className="text-center">CA2 (20)</TableHead>
-                <TableHead className="text-center">CA3 (20)</TableHead>
-                <TableHead className="text-center">Exam (40)</TableHead>
-                <TableHead className="text-center font-bold">Total (100)</TableHead>
-                <TableHead className="text-center">Grade</TableHead>
-                <TableHead>Remark</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {reportData.map(item => (
-                <TableRow key={item.subjectId}>
-                  <TableCell>{item.subjectName}</TableCell>
-                  <TableCell className="text-center">{item.ca1 ?? "-"}</TableCell>
-                  <TableCell className="text-center">{item.ca2 ?? "-"}</TableCell>
-                  <TableCell className="text-center">{item.ca3 ?? "-"}</TableCell>
-                  <TableCell className="text-center">{item.exam ?? "-"}</TableCell>
-                  <TableCell className="text-center font-bold">{item.total}</TableCell>
-                  <TableCell className="text-center">{item.grade}</TableCell>
-                  <TableCell>{item.remark}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-            <div className="bg-muted p-3 rounded-lg"><strong>Total Score:</strong> {grandTotal} / {reportData.length * 100}</div>
-            <div className="bg-muted p-3 rounded-lg"><strong>Overall Average:</strong> {average.toFixed(2)}%</div>
-            <div className="bg-muted p-3 rounded-lg"><strong>Position in Class:</strong> 1st of 30 (Placeholder)</div>
-        </div>
-
-        {!isStudentView && (
-            <div className="mt-8 space-y-6">
-                <h3 className="font-headline text-lg font-semibold">General Comments & Feedback</h3>
-                
-                <form action={formAction} className="space-y-4">
-                    <input type="hidden" name="studentId" value={student.id} />
-                    <input type="hidden" name="studentData" value={JSON.stringify(student)} />
-                    <input type="hidden" name="scoresData" value={JSON.stringify(scores)} />
-
-                    <div className="space-y-2">
-                        <Label htmlFor="character-traits">Character & Behavioural Traits</Label>
-                        <Textarea
-                            id="character-traits"
-                            name="characterTraits"
-                            value={characterTraits}
-                            onChange={(e) => setCharacterTraits(e.target.value)}
-                            rows={3}
-                            placeholder="Describe student's character, behavior, and attitude."
-                        />
-                    </div>
-                    
-                    <SubmitButton />
-
-                    {state.feedback && (
-                    <Alert className="mt-4">
-                        <Terminal className="h-4 w-4" />
-                        <AlertTitle className="font-headline">AI Generated Feedback</AlertTitle>
-                        <AlertDescription>
-                        <p className="whitespace-pre-wrap">{state.feedback}</p>
-                        </AlertDescription>
-                    </Alert>
-                    )}
-                </form>
-            </div>
-        )}
-
-      </CardContent>
-      <CardFooter className="flex justify-between text-xs text-muted-foreground">
-        <p>Generated on: {new Date().toLocaleDateString()}</p>
-        <p>Angus Fraser College Makurdi</p>
-      </CardFooter>
-    </Card>
+    <>
+      <div className="w-full max-w-4xl mx-auto mb-4 flex justify-end no-print">
+        <Button onClick={() => window.print()}>Print Report</Button>
+      </div>
+      <Card className="w-full max-w-4xl mx-auto" id="printable-report">
+        <style>
+          {`
+            @media print {
+              body * {
+                visibility: hidden;
+              }
+              #printable-report, #printable-report * {
+                visibility: visible;
+              }
+              #printable-report {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                border: none;
+                box-shadow: none;
+              }
+              .no-print {
+                  display: none !important;
+              }
+            }
+          `}
+        </style>
+        <CardHeader>
+          <ResultHeader />
+        </CardHeader>
+        <CardContent className="space-y-8">
+          <StudentInfo student={student} />
+          <ResultTable reportData={reportData} />
+          <SummaryCard reportData={reportData} />
+          <TraitsTable isStudentView={isStudentView} onTraitsChange={setCharacterTraits} />
+          <CommentsSection 
+            student={student} 
+            scores={scores} 
+            characterTraits={characterTraits} 
+            isStudentView={isStudentView} 
+          />
+        </CardContent>
+        <CardFooter className="flex justify-between text-xs text-muted-foreground pt-6">
+          <p>Generated on: {new Date().toLocaleDateString()}</p>
+          <p>Angus Fraser College Makurdi</p>
+        </CardFooter>
+      </Card>
+    </>
   );
 }
