@@ -150,13 +150,13 @@ export default function PrintResult() {
         {/* COMMENTS */}
         <div className="border-t-2 border-black p-2 grid grid-cols-2 gap-4">
           <div>
-            <p className="font-bold">Principal's Comment/Signature</p>
-            <p className="text-xs italic min-h-[20px]">Very good. Keep soaring.</p>
+            <p className="font-bold">Class Teacher's Comment/Signature</p>
+            <p className="text-xs italic min-h-[20px]">Good performance. Keep it up.</p>
             <div className="h-10 border-b border-black mt-2" />
           </div>
           <div>
-            <p className="font-bold">Class Teacher's Comment/Signature</p>
-            <p className="text-xs italic min-h-[20px]">Good performance. Keep it up.</p>
+            <p className="font-bold">Principal's Comment/Signature</p>
+            <p className="text-xs italic min-h-[20px]">Very good. Keep soaring.</p>
             <div className="h-10 border-b border-black mt-2" />
           </div>
         </div>
