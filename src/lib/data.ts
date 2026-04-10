@@ -30,5 +30,26 @@ export const subjects: Subject[] = [
   { id: '6', name: 'History' },
 ];
 
-// Scores have been cleared as the student data has been regenerated.
-export const scores: Score[] = [];
+export const scores: Score[] = [
+  // Student 1
+  { studentId: '1', subjectId: '1', subjectName: 'Mathematics', ca1: 18, ca2: 15, ca3: 19, exam: 35, classAverage: 72, highestInClass: 98, lowestInClass: 41, positionInClass: 2 },
+  { studentId: '1', subjectId: '2', subjectName: 'English Language', ca1: 20, ca2: 17, ca3: 16, exam: 32, classAverage: 75, highestInClass: 95, lowestInClass: 45, positionInClass: 3 },
+  { studentId: '1', subjectId: '3', subjectName: 'Physics', ca1: 14, ca2: 16, ca3: 15, exam: 28, classAverage: 68, highestInClass: 91, lowestInClass: 38, positionInClass: 5 },
+  { studentId: '1', subjectId: '4', subjectName: 'Chemistry', ca1: 17, ca2: 18, ca3: 19, exam: 36, classAverage: 78, highestInClass: 99, lowestInClass: 50, positionInClass: 1 },
+  { studentId: '1', subjectId: '5', subjectName: 'Biology', ca1: 16, ca2: 15, ca3: 14, exam: 30, classAverage: 70, highestInClass: 93, lowestInClass: 48, positionInClass: 4 },
+  { studentId: '1', subjectId: '6', subjectName: 'History', ca1: 19, ca2: 19, ca3: 20, exam: 38, classAverage: 80, highestInClass: 96, lowestInClass: 55, positionInClass: 1 },
+  // Student 2
+  { studentId: '2', subjectId: '1', subjectName: 'Mathematics', ca1: 12, ca2: 14, ca3: 10, exam: 25, classAverage: 72, highestInClass: 98, lowestInClass: 41, positionInClass: 7 },
+  { studentId: '2', subjectId: '2', subjectName: 'English Language', ca1: 15, ca2: 16, ca3: 18, exam: 30, classAverage: 75, highestInClass: 95, lowestInClass: 45, positionInClass: 4 },
+  { studentId: '2', subjectId: '3', subjectName: 'Physics', ca1: 18, ca2: 19, ca3: 17, exam: 33, classAverage: 68, highestInClass: 91, lowestInClass: 38, positionInClass: 2 },
+  { studentId: '2', subjectId: '4', subjectName: 'Chemistry', ca1: 13, ca2: 11, ca3: 15, exam: 28, classAverage: 78, highestInClass: 99, lowestInClass: 50, positionInClass: 6 },
+  { studentId: '2', subjectId: '5', subjectName: 'Biology', ca1: 19, ca2: 20, ca3: 18, exam: 37, classAverage: 70, highestInClass: 93, lowestInClass: 48, positionInClass: 1 },
+  { studentId: '2', subjectId: '6', subjectName: 'History', ca1: 14, ca2: 15, ca3: 16, exam: 29, classAverage: 80, highestInClass: 96, lowestInClass: 55, positionInClass: 5 },
+  // Student 3
+  { studentId: '3', subjectId: '1', subjectName: 'Mathematics', ca1: 19, ca2: 18, ca3: 20, exam: 38, classAverage: 72, highestInClass: 98, lowestInClass: 41, positionInClass: 1 },
+  { studentId: '3', subjectId: '2', subjectName: 'English Language', ca1: 14, ca2: 13, ca3: 15, exam: 25, classAverage: 75, highestInClass: 95, lowestInClass: 45, positionInClass: 8 },
+  { studentId: '3', subjectId: '3', subjectName: 'Physics', ca1: 16, ca2: 17, ca3: 18, exam: 31, classAverage: 68, highestInClass: 91, lowestInClass: 38, positionInClass: 3 },
+  { studentId: '3', subjectId: '4', subjectName: 'Chemistry', ca1: 15, ca2: 14, ca3: 12, exam: 27, classAverage: 78, highestInClass: 99, lowestInClass: 50, positionInClass: 5 },
+  { studentId: '3', subjectId: '5', subjectName: 'Biology', ca1: 12, ca2: 13, ca3: 14, exam: 26, classAverage: 70, highestInClass: 93, lowestInClass: 48, positionInClass: 7 },
+  { studentId: '3', subjectId: '6', subjectName: 'History', ca1: 17, ca2: 18, ca3: 19, exam: 34, classAverage: 80, highestInClass: 96, lowestInClass: 55, positionInClass: 2 },
+];
