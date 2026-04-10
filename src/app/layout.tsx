@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Angus Fraser College Makurdi',
-  description: 'Portal for Angus Fraser College Makurdi.',
+  title: 'Angus Fraser International College',
+  description: 'Portal for Angus Fraser International College.',
 };
 
 export default function RootLayout({

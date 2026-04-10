@@ -74,7 +74,7 @@ export function ReportCard({ student, scores, isStudentView = false }: ReportCar
                 <Icons.logo className="w-16 h-16 text-primary" />
                 <div className="text-center">
                 <h1 className="text-[18px] font-bold text-primary">
-                    ANGUS FRASER COLLEGE MAKURDI
+                    ANGUS FRASER INTERNATIONAL COLLEGE
                 </h1>
                 <p>No 3 Dagba Shingu Road, Off George Akume Way</p>
                 <p>Makurdi, Benue State.</p>

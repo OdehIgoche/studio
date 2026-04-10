@@ -48,7 +48,7 @@ export default function DashboardLayout({
         <SidebarHeader>
           <div className="flex items-center gap-2">
             <Icons.logo className="size-7 text-primary" />
-            <span className="text-lg font-semibold font-headline">Angus Fraser College</span>
+            <span className="text-lg font-semibold font-headline">Angus Fraser International College</span>
           </div>
         </SidebarHeader>
 

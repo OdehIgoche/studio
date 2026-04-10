@@ -55,7 +55,7 @@ export default function PrintResult() {
             <Icons.logo className="w-16 h-16 text-primary" />
             <div className="text-center">
               <h1 className="text-[18px] font-bold text-primary">
-                ANGUS FRASER COLLEGE MAKURDI
+                ANGUS FRASER INTERNATIONAL COLLEGE
               </h1>
               <p>No 3 Dagba Shingu Road, Off George Akume Way</p>
               <p>Makurdi, Benue State.</p>
@@ -160,13 +160,13 @@ export default function PrintResult() {
         {/* COMMENTS */}
         <div className="border-t-2 border-black p-2 grid grid-cols-2 gap-4">
           <div>
-            <p className="font-bold">Class Teacher's Comment/Signature</p>
-            <p className="text-xs italic min-h-[20px]">Good performance. Keep it up.</p>
+            <p className="font-bold">Principal's Comment/Signature</p>
+            <p className="text-xs italic min-h-[20px]">Very good. Keep soaring.</p>
             <div className="h-10 border-b border-black mt-2" />
           </div>
           <div>
-            <p className="font-bold">Principal's Comment/Signature</p>
-            <p className="text-xs italic min-h-[20px]">Very good. Keep soaring.</p>
+            <p className="font-bold">Class Teacher's Comment/Signature</p>
+            <p className="text-xs italic min-h-[20px]">Good performance. Keep it up.</p>
             <div className="h-10 border-b border-black mt-2" />
           </div>
         </div>
