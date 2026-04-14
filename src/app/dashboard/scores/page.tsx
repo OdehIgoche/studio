@@ -6,7 +6,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -21,9 +20,16 @@ import {
   SelectGroup,
   SelectLabel,
 } from "@/components/ui/select";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs";
 import { students, subjects } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast";
 import type { Student } from "@/lib/types";
+import { FileUp } from "lucide-react";
 
 export default function ScoresPage() {
   const { toast } = useToast();
@@ -44,9 +50,9 @@ export default function ScoresPage() {
   const sortedClasses = Object.keys(groupedStudents).sort((a, b) =>
     a.localeCompare(b)
   );
-  
-  const basicClasses = sortedClasses.filter(c => c.startsWith('BASIC'));
-  const seniorClasses = sortedClasses.filter(c => c.startsWith('SS'));
+
+  const basicClasses = sortedClasses.filter((c) => c.startsWith("BASIC"));
+  const seniorClasses = sortedClasses.filter((c) => c.startsWith("SS"));
 
   const handleClassChange = (value: string) => {
     setSelectedClass(value);
@@ -65,145 +71,199 @@ export default function ScoresPage() {
     setSelectedStudentId(null);
   };
 
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // In a real app, you'd process the file.
+      toast({
+        title: "File Uploaded",
+        description: `${file.name} has been uploaded.`,
+      });
+      // Optionally reset the file input
+      e.target.value = "";
+    }
+  };
+
   return (
     <Card className="max-w-2xl mx-auto">
       <CardHeader>
         <CardTitle className="font-headline">Enter Student Scores</CardTitle>
         <CardDescription>
-          Fill in the assessment scores for a student in a specific subject.
+          Choose a method: manually enter scores for a student, or upload an
+          Excel file.
         </CardDescription>
       </CardHeader>
-      <form onSubmit={handleSubmit}>
-        <CardContent className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="class">Class</Label>
-              <Select onValueChange={handleClassChange} value={selectedClass ?? ""}>
-                <SelectTrigger id="class">
-                  <SelectValue placeholder="Select a class" />
-                </SelectTrigger>
-                <SelectContent>
-                   <SelectGroup>
-                    <SelectLabel>BASIC</SelectLabel>
-                    {basicClasses.map((className) => (
-                      <SelectItem key={className} value={className}>
-                        {className}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                  <SelectGroup>
-                    <SelectLabel>SS</SelectLabel>
-                    {seniorClasses.map((className) => (
-                      <SelectItem key={className} value={className}>
-                        {className}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="student">Student</Label>
-              <Select
-                name="studentId"
-                value={selectedStudentId ?? ""}
-                onValueChange={setSelectedStudentId}
-                disabled={!selectedClass}
-              >
-                <SelectTrigger id="student">
-                  <SelectValue placeholder="Select a student" />
-                </SelectTrigger>
-                <SelectContent>
-                  {selectedClass && groupedStudents[selectedClass] ? (
-                    <SelectGroup>
-                      <SelectLabel>{selectedClass}</SelectLabel>
-                      {groupedStudents[selectedClass].map((student) => (
-                        <SelectItem key={student.id} value={student.id}>
-                          {student.name}
+      <CardContent>
+        <Tabs defaultValue="manual">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="manual">Manual Entry</TabsTrigger>
+            <TabsTrigger value="upload">Upload File</TabsTrigger>
+          </TabsList>
+          <TabsContent value="manual" className="pt-6">
+            <form onSubmit={handleSubmit}>
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="class">Class</Label>
+                    <Select
+                      onValueChange={handleClassChange}
+                      value={selectedClass ?? ""}
+                    >
+                      <SelectTrigger id="class">
+                        <SelectValue placeholder="Select a class" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          <SelectLabel>BASIC</SelectLabel>
+                          {basicClasses.map((className) => (
+                            <SelectItem key={className} value={className}>
+                              {className}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                        <SelectGroup>
+                          <SelectLabel>SS</SelectLabel>
+                          {seniorClasses.map((className) => (
+                            <SelectItem key={className} value={className}>
+                              {className}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="student">Student</Label>
+                    <Select
+                      name="studentId"
+                      value={selectedStudentId ?? ""}
+                      onValueChange={setSelectedStudentId}
+                      disabled={!selectedClass}
+                    >
+                      <SelectTrigger id="student">
+                        <SelectValue placeholder="Select a student" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {selectedClass && groupedStudents[selectedClass] ? (
+                          <SelectGroup>
+                            <SelectLabel>{selectedClass}</SelectLabel>
+                            {groupedStudents[selectedClass].map((student) => (
+                              <SelectItem key={student.id} value={student.id}>
+                                {student.name}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
+                        ) : (
+                          <div className="p-2 text-sm text-center text-muted-foreground">
+                            Please select a class first.
+                          </div>
+                        )}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="subject">Subject</Label>
+                  <Select name="subjectId">
+                    <SelectTrigger id="subject">
+                      <SelectValue placeholder="Select a subject" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {subjects.map((subject) => (
+                        <SelectItem key={subject.id} value={subject.id}>
+                          {subject.name}
                         </SelectItem>
                       ))}
-                    </SelectGroup>
-                  ) : (
-                    <div className="p-2 text-sm text-center text-muted-foreground">
-                      Please select a class first.
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-base font-medium">
+                    Continuous Assessment (CA)
+                  </Label>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="ca1">CA 1 (20)</Label>
+                      <Input
+                        id="ca1"
+                        type="number"
+                        min="0"
+                        max="20"
+                        placeholder="e.g., 18"
+                      />
                     </div>
-                  )}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="subject">Subject</Label>
-            <Select name="subjectId">
-              <SelectTrigger id="subject">
-                <SelectValue placeholder="Select a subject" />
-              </SelectTrigger>
-              <SelectContent>
-                {subjects.map((subject) => (
-                  <SelectItem key={subject.id} value={subject.id}>
-                    {subject.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label className="text-base font-medium">
-              Continuous Assessment (CA)
-            </Label>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
-              <div className="space-y-2">
-                <Label htmlFor="ca1">CA 1 (20)</Label>
-                <Input
-                  id="ca1"
-                  type="number"
-                  min="0"
-                  max="20"
-                  placeholder="e.g., 18"
-                />
+                    <div className="space-y-2">
+                      <Label htmlFor="ca2">CA 2 (20)</Label>
+                      <Input
+                        id="ca2"
+                        type="number"
+                        min="0"
+                        max="20"
+                        placeholder="e.g., 15"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="ca3">CA 3 (20)</Label>
+                      <Input
+                        id="ca3"
+                        type="number"
+                        min="0"
+                        max="20"
+                        placeholder="e.g., 20"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <Label className="text-base font-medium">Examination</Label>
+                  <div className="mt-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="exam">Exam (40)</Label>
+                      <Input
+                        id="exam"
+                        type="number"
+                        min="0"
+                        max="40"
+                        placeholder="e.g., 35"
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="ca2">CA 2 (20)</Label>
-                <Input
-                  id="ca2"
-                  type="number"
-                  min="0"
-                  max="20"
-                  placeholder="e.g., 15"
-                />
+              <div className="pt-6">
+                <Button type="submit">Save Scores</Button>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="ca3">CA 3 (20)</Label>
+            </form>
+          </TabsContent>
+          <TabsContent value="upload" className="pt-6">
+            <div className="flex flex-col items-center justify-center space-y-4 rounded-lg border-2 border-dashed border-muted-foreground/30 p-12 text-center">
+              <FileUp className="h-10 w-10 text-muted-foreground" />
+              <div className="flex flex-col items-center justify-center space-y-2">
+                <p className="text-sm text-muted-foreground mb-2">
+                  Upload a .xlsx or .csv file to bulk-add scores.
+                </p>
+                <Label
+                  htmlFor="file-upload"
+                  className="cursor-pointer rounded-md bg-primary text-primary-foreground font-medium hover:bg-primary/90 h-10 px-4 py-2 inline-flex items-center justify-center"
+                >
+                  <FileUp className="mr-2 h-4 w-4" />
+                  Choose File
+                </Label>
                 <Input
-                  id="ca3"
-                  type="number"
-                  min="0"
-                  max="20"
-                  placeholder="e.g., 20"
+                  id="file-upload"
+                  type="file"
+                  className="hidden"
+                  onChange={handleFileUpload}
+                  accept=".xlsx, .csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
                 />
-              </div>
-            </div>
-          </div>
-          <div>
-            <Label className="text-base font-medium">Examination</Label>
-            <div className="mt-2">
-              <div className="space-y-2">
-                <Label htmlFor="exam">Exam (40)</Label>
-                <Input
-                  id="exam"
-                  type="number"
-                  min="0"
-                  max="40"
-                  placeholder="e.g., 35"
-                />
+                <p className="text-xs text-muted-foreground pt-1">
+                  Max file size: 5MB
+                </p>
               </div>
             </div>
-          </div>
-        </CardContent>
-        <CardFooter>
-          <Button type="submit">Save Scores</Button>
-        </CardFooter>
-      </form>
+          </TabsContent>
+        </Tabs>
+      </CardContent>
     </Card>
   );
 }
