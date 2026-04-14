@@ -1,6 +1,7 @@
 "use client";
 
 import { useSearchParams, useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
 import { students, scores } from '@/lib/data';
 import { Icons } from '@/components/icons';
 import Image from 'next/image';
@@ -12,6 +13,13 @@ export default function PrintResult() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const studentId = searchParams.get('studentId');
+  const [principalSignature, setPrincipalSignature] = useState<string | null>(null);
+  const [teacherSignature, setTeacherSignature] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPrincipalSignature(localStorage.getItem('principalSignature'));
+    setTeacherSignature(localStorage.getItem('teacherSignature'));
+  }, []);
 
   const student = students.find(s => s.id === studentId);
 
@@ -165,12 +173,20 @@ export default function PrintResult() {
           <div>
             <p className="font-bold">Class Teacher's Comment/Signature</p>
             <p className="text-xs italic min-h-[20px]">Good performance. Keep it up.</p>
-            <div className="h-10 border-b border-black mt-2" />
+            <div className="h-10 border-b border-black mt-2 relative">
+              {teacherSignature && (
+                <Image src={teacherSignature} alt="Teacher's Signature" layout="fill" objectFit="contain" objectPosition="left bottom" />
+              )}
+            </div>
           </div>
           <div>
             <p className="font-bold">Principal's Comment/Signature</p>
             <p className="text-xs italic min-h-[20px]">Very good. Keep soaring.</p>
-            <div className="h-10 border-b border-black mt-2" />
+            <div className="h-10 border-b border-black mt-2 relative">
+              {principalSignature && (
+                <Image src={principalSignature} alt="Principal's Signature" layout="fill" objectFit="contain" objectPosition="left bottom" />
+              )}
+            </div>
           </div>
         </div>
 

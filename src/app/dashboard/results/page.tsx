@@ -18,17 +18,30 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { ReportCard } from "@/components/report-card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { students, scores } from "@/lib/data";
 import type { Student } from "@/lib/types";
-import { Printer } from "lucide-react";
+import { Upload } from "lucide-react";
 
 export default function ResultsPage() {
   const [selectedClass, setSelectedClass] = useState<string | null>(null);
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(
     null
   );
+  const [principalSignature, setPrincipalSignature] = useState<string | null>(null);
+  const [teacherSignature, setTeacherSignature] = useState<string | null>(null);
+  const [principalDialog, setPrincipalDialog] = useState(false);
+  const [teacherDialog, setTeacherDialog] = useState(false);
 
   const selectedStudent = students.find((s) => s.id === selectedStudentId);
   const studentScores = scores.filter(
@@ -56,14 +69,68 @@ export default function ResultsPage() {
     setSelectedStudentId(null); // Reset student selection when class changes
   };
 
+  const handleSignatureUpload = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    type: 'principal' | 'teacher'
+  ) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const dataUrl = reader.result as string;
+        if (type === 'principal') {
+          setPrincipalSignature(dataUrl);
+          localStorage.setItem('principalSignature', dataUrl);
+          setPrincipalDialog(false);
+        } else {
+          setTeacherSignature(dataUrl);
+          localStorage.setItem('teacherSignature', dataUrl);
+          setTeacherDialog(false);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+
   return (
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="font-headline">Generate & View Reports</CardTitle>
-          <CardDescription>
-            Select a class, then a student to view and generate their report card. Use the "Print View" button for a detailed, printable version.
-          </CardDescription>
+          <div className="flex justify-between items-start">
+            <div>
+              <CardTitle className="font-headline">Generate & View Reports</CardTitle>
+              <CardDescription>
+                Select a class, then a student to view and generate their report card. Use the "Print View" button for a detailed, printable version.
+              </CardDescription>
+            </div>
+             <div className="flex gap-2 flex-shrink-0">
+                <Dialog open={principalDialog} onOpenChange={setPrincipalDialog}>
+                    <DialogTrigger asChild>
+                        <Button variant="outline"><Upload className="mr-2 h-4 w-4" /> Principal Signature</Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Upload Principal's Signature</DialogTitle>
+                            <DialogDescription>Choose an image file for the principal's signature.</DialogDescription>
+                        </DialogHeader>
+                        <Input type="file" accept="image/*" onChange={(e) => handleSignatureUpload(e, 'principal')} />
+                    </DialogContent>
+                </Dialog>
+                <Dialog open={teacherDialog} onOpenChange={setTeacherDialog}>
+                    <DialogTrigger asChild>
+                        <Button variant="outline"><Upload className="mr-2 h-4 w-4" /> Teacher Signature</Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Upload Class Teacher's Signature</DialogTitle>
+                            <DialogDescription>Choose an image file for the teacher's signature.</DialogDescription>
+                        </DialogHeader>
+                        <Input type="file" accept="image/*" onChange={(e) => handleSignatureUpload(e, 'teacher')} />
+                    </DialogContent>
+                </Dialog>
+            </div>
+          </div>
         </CardHeader>
         <CardContent className="flex flex-col md:flex-row gap-4">
           <div className="grid md:grid-cols-2 gap-4 max-w-md">
@@ -122,7 +189,12 @@ export default function ResultsPage() {
 
       {selectedStudentId ? (
         selectedStudent && studentScores.length > 0 ? (
-          <ReportCard student={selectedStudent} scores={studentScores} />
+          <ReportCard
+            student={selectedStudent}
+            scores={studentScores}
+            principalSignatureUrl={principalSignature}
+            teacherSignatureUrl={teacherSignature}
+          />
         ) : (
           <Card>
             <CardContent className="pt-6">

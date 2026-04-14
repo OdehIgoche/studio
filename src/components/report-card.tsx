@@ -15,6 +15,8 @@ type ReportCardProps = {
   student: Student;
   scores: Score[];
   isStudentView?: boolean;
+  principalSignatureUrl?: string | null;
+  teacherSignatureUrl?: string | null;
 };
 
 export type ReportData = Score & {
@@ -41,7 +43,7 @@ const formatPosition = (pos?: number) => {
 };
 
 
-export function ReportCard({ student, scores, isStudentView = false }: ReportCardProps) {
+export function ReportCard({ student, scores, isStudentView = false, principalSignatureUrl, teacherSignatureUrl }: ReportCardProps) {
   const [characterTraits, setCharacterTraits] = useState("");
 
   const reportData: ReportData[] = scores.map(score => {
@@ -160,7 +162,9 @@ export function ReportCard({ student, scores, isStudentView = false }: ReportCar
             student={student} 
             scores={scores} 
             characterTraits={characterTraits} 
-            isStudentView={isStudentView} 
+            isStudentView={isStudentView}
+            principalSignatureUrl={principalSignatureUrl}
+            teacherSignatureUrl={teacherSignatureUrl}
           />
 
         {/* FOOTER */}

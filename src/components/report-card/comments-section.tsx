@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react";
 import { generateFeedbackAction, type FormState } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
 import type { Student, Score } from "@/lib/types";
+import Image from "next/image";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -24,9 +25,11 @@ type CommentsSectionProps = {
   scores: Score[];
   characterTraits: string;
   isStudentView?: boolean;
+  principalSignatureUrl?: string | null;
+  teacherSignatureUrl?: string | null;
 };
 
-export function CommentsSection({ student, scores, characterTraits, isStudentView = false }: CommentsSectionProps) {
+export function CommentsSection({ student, scores, characterTraits, isStudentView = false, principalSignatureUrl, teacherSignatureUrl }: CommentsSectionProps) {
   const { toast } = useToast();
   const [teacherComment, setTeacherComment] = useState("Good performance. Keep it up.");
 
@@ -61,7 +64,11 @@ export function CommentsSection({ student, scores, characterTraits, isStudentVie
             className="mt-1 text-xs italic min-h-[20px] p-1"
           />
         )}
-        <div className="h-10 border-b border-black mt-2" />
+        <div className="h-10 border-b border-black mt-2 relative">
+          {teacherSignatureUrl && (
+            <Image src={teacherSignatureUrl} alt="Teacher's Signature" layout="fill" objectFit="contain" objectPosition="left bottom" />
+          )}
+        </div>
       </div>
        <div>
         <form action={formAction} className="space-y-1">
@@ -75,7 +82,11 @@ export function CommentsSection({ student, scores, characterTraits, isStudentVie
           <p className="text-xs italic min-h-[20px]">
             {principalComment ?? (isStudentView ? "" : "AI-generated comment will appear here.")}
           </p>
-          <div className="h-10 border-b border-black mt-2" />
+          <div className="h-10 border-b border-black mt-2 relative">
+            {principalSignatureUrl && (
+              <Image src={principalSignatureUrl} alt="Principal's Signature" layout="fill" objectFit="contain" objectPosition="left bottom" />
+            )}
+          </div>
           
           {!isStudentView && <div className="pt-1"><SubmitButton /></div>}
         </form>
