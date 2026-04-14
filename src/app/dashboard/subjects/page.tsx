@@ -25,6 +25,7 @@ import { PlusCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { subjects, students } from "@/lib/data";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export default function SubjectsPage() {
   const [selectedClass, setSelectedClass] = useState<string | null>(null);
@@ -48,19 +49,49 @@ export default function SubjectsPage() {
               <PlusCircle className="mr-2 h-4 w-4" /> Add Subject
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px]">
+          <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle className="font-headline">Add New Subject</DialogTitle>
               <DialogDescription>
-                Enter the name for the new subject. Click save when you're done.
+                Enter the subject name and select the classes it should be added to.
               </DialogDescription>
             </DialogHeader>
-            <div className="grid gap-4 py-4">
+            <div className="grid gap-6 py-4">
               <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="name" className="text-right">
                   Subject Name
                 </Label>
                 <Input id="name" placeholder="e.g., Further Mathematics" className="col-span-3" />
+              </div>
+
+              <div className="grid grid-cols-4 items-start gap-4">
+                <Label className="text-right pt-2">
+                    Classes
+                </Label>
+                <div className="col-span-3 grid grid-cols-2 gap-4">
+                    <div>
+                        <h4 className="font-medium text-sm mb-2">BASIC</h4>
+                        <div className="space-y-2">
+                            {basicClasses.map((className) => (
+                                <div key={className} className="flex items-center gap-2">
+                                    <Checkbox id={`class-${className}`} />
+                                    <Label htmlFor={`class-${className}`} className="font-normal cursor-pointer">{className}</Label>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                    <div>
+                        <h4 className="font-medium text-sm mb-2">SS</h4>
+                        <div className="space-y-2">
+                            {seniorClasses.map((className) => (
+                                <div key={className} className="flex items-center gap-2">
+                                    <Checkbox id={`class-${className}`} />
+                                    <Label htmlFor={`class-${className}`} className="font-normal cursor-pointer">{className}</Label>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
               </div>
             </div>
             <DialogFooter>
