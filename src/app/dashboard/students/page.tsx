@@ -74,6 +74,12 @@ export default function StudentsPage() {
                 </Label>
                 <Input id="class" placeholder="e.g., Grade 10A" className="col-span-3" />
               </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="passport" className="text-right">
+                  Passport
+                </Label>
+                <Input id="passport" type="file" className="col-span-3" />
+              </div>
             </div>
             <DialogFooter>
               <Button type="submit">Save Student</Button>
