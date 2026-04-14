@@ -29,6 +29,7 @@ import {
 import { ReportCard } from "@/components/report-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { students, scores } from "@/lib/data";
 import type { Student } from "@/lib/types";
 import { Upload } from "lucide-react";
@@ -97,17 +98,46 @@ export default function ResultsPage() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <div className="flex justify-between items-start">
             <div>
               <CardTitle className="font-headline">Generate & View Reports</CardTitle>
               <CardDescription>
                 Select a class, then a student to view and generate their report card. Use the "Print View" button for a detailed, printable version.
               </CardDescription>
             </div>
-             <div className="flex gap-2 flex-shrink-0">
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-[1fr,auto,1fr] gap-4 items-end">
+            <div className="space-y-1 md:col-start-1">
+                <Label htmlFor="class-select">Select Class</Label>
+                <Select onValueChange={handleClassChange} value={selectedClass ?? ""}>
+                <SelectTrigger id="class-select">
+                    <SelectValue placeholder="Select a class..." />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectGroup>
+                    <SelectLabel>BASIC</SelectLabel>
+                    {basicClasses.map((className) => (
+                        <SelectItem key={className} value={className}>
+                        {className}
+                        </SelectItem>
+                    ))}
+                    </SelectGroup>
+                    <SelectGroup>
+                    <SelectLabel>SS</SelectLabel>
+                    {seniorClasses.map((className) => (
+                        <SelectItem key={className} value={className}>
+                        {className}
+                        </SelectItem>
+                    ))}
+                    </SelectGroup>
+                </SelectContent>
+                </Select>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:flex gap-2 md:col-start-2">
                 <Dialog open={principalDialog} onOpenChange={setPrincipalDialog}>
                     <DialogTrigger asChild>
-                        <Button variant="outline"><Upload className="mr-2 h-4 w-4" /> Principal Signature</Button>
+                        <Button variant="outline" className="w-full justify-center"><Upload className="mr-2 h-4 w-4" /> Principal Signature</Button>
                     </DialogTrigger>
                     <DialogContent>
                         <DialogHeader>
@@ -119,7 +149,7 @@ export default function ResultsPage() {
                 </Dialog>
                 <Dialog open={teacherDialog} onOpenChange={setTeacherDialog}>
                     <DialogTrigger asChild>
-                        <Button variant="outline"><Upload className="mr-2 h-4 w-4" /> Teacher Signature</Button>
+                        <Button variant="outline" className="w-full justify-center"><Upload className="mr-2 h-4 w-4" /> Teacher Signature</Button>
                     </DialogTrigger>
                     <DialogContent>
                         <DialogHeader>
@@ -130,59 +160,35 @@ export default function ResultsPage() {
                     </DialogContent>
                 </Dialog>
             </div>
-          </div>
-        </CardHeader>
-        <CardContent className="flex flex-col md:flex-row gap-4">
-          <div className="grid md:grid-cols-2 gap-4 max-w-md">
-            <Select onValueChange={handleClassChange} value={selectedClass ?? ""}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select a class..." />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectLabel>BASIC</SelectLabel>
-                  {basicClasses.map((className) => (
-                    <SelectItem key={className} value={className}>
-                      {className}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-                <SelectGroup>
-                  <SelectLabel>SS</SelectLabel>
-                  {seniorClasses.map((className) => (
-                    <SelectItem key={className} value={className}>
-                      {className}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-
-            <Select
-              onValueChange={(value) => setSelectedStudentId(value)}
-              value={selectedStudentId ?? ""}
-              disabled={!selectedClass}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select a student..." />
-              </SelectTrigger>
-              <SelectContent>
-                {selectedClass && groupedStudents[selectedClass] ? (
-                  <SelectGroup>
-                    <SelectLabel>{selectedClass}</SelectLabel>
-                    {groupedStudents[selectedClass].map((student) => (
-                      <SelectItem key={student.id} value={student.id}>
-                        {student.name}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                ) : (
-                  <div className="p-2 text-sm text-center text-muted-foreground">
-                    Please select a class first.
-                  </div>
-                )}
-              </SelectContent>
-            </Select>
+            
+            <div className="space-y-1 md:col-start-3">
+                <Label htmlFor="student-select">Select Student</Label>
+                <Select
+                onValueChange={(value) => setSelectedStudentId(value)}
+                value={selectedStudentId ?? ""}
+                disabled={!selectedClass}
+                >
+                <SelectTrigger id="student-select">
+                    <SelectValue placeholder="Select a student..." />
+                </SelectTrigger>
+                <SelectContent>
+                    {selectedClass && groupedStudents[selectedClass] ? (
+                    <SelectGroup>
+                        <SelectLabel>{selectedClass}</SelectLabel>
+                        {groupedStudents[selectedClass].map((student) => (
+                        <SelectItem key={student.id} value={student.id}>
+                            {student.name}
+                        </SelectItem>
+                        ))}
+                    </SelectGroup>
+                    ) : (
+                    <div className="p-2 text-sm text-center text-muted-foreground">
+                        Please select a class first.
+                    </div>
+                    )}
+                </SelectContent>
+                </Select>
+            </div>
           </div>
         </CardContent>
       </Card>
