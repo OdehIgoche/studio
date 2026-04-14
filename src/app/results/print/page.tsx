@@ -76,13 +76,17 @@ export default function PrintResult() {
         </div>
 
         {/* STUDENT INFO */}
-        <div className="grid grid-cols-2 gap-x-4 border-b-2 border-black p-2">
-          <p><strong>Admission No:</strong> {student.admissionNo}</p>
-          <p><strong>Learner's Name:</strong> {student.name}</p>
-          <p><strong>Term:</strong> SECOND TERM</p>
-          <p><strong>Class:</strong> {student.class}</p>
-          <p><strong>Session:</strong> 2025/2026</p>
-          <p><strong>Gender:</strong> {student.gender}</p>
+        <div className="space-y-1 border-b-2 border-black p-2">
+          <div className="grid grid-cols-2 gap-x-4">
+            <p><strong>Admission No:</strong> {student.admissionNo}</p>
+            <p><strong>Learner's Name:</strong> {student.name}</p>
+          </div>
+          <div className="grid grid-cols-4 gap-x-4">
+            <p><strong>Term:</strong> SECOND TERM</p>
+            <p><strong>Class:</strong> {student.class}</p>
+            <p><strong>Session:</strong> 2025/2026</p>
+            <p><strong>Gender:</strong> {student.gender}</p>
+          </div>
         </div>
 
         {/* TABLE */}
