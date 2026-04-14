@@ -51,10 +51,16 @@ export default function StudentsPage() {
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="name" className="text-right">
-                  Full Name
+                <Label htmlFor="firstName" className="text-right">
+                  First Name
                 </Label>
-                <Input id="name" placeholder="e.g., John Doe" className="col-span-3" />
+                <Input id="firstName" placeholder="e.g., John" className="col-span-3" />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="lastName" className="text-right">
+                  Last Name
+                </Label>
+                <Input id="lastName" placeholder="e.g., Doe" className="col-span-3" />
               </div>
               <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="admissionNo" className="text-right">
