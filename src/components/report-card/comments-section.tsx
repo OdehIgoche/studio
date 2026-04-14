@@ -66,7 +66,7 @@ export function CommentsSection({ student, scores, characterTraits, isStudentVie
         )}
         <div className="h-10 border-b border-black mt-2 relative">
           {teacherSignatureUrl && (
-            <Image src={teacherSignatureUrl} alt="Teacher's Signature" layout="fill" objectFit="contain" objectPosition="left bottom" />
+            <Image src={teacherSignatureUrl} alt="Teacher's Signature" fill className="object-contain object-left-bottom" />
           )}
         </div>
       </div>
@@ -84,7 +84,7 @@ export function CommentsSection({ student, scores, characterTraits, isStudentVie
           </p>
           <div className="h-10 border-b border-black mt-2 relative">
             {principalSignatureUrl && (
-              <Image src={principalSignatureUrl} alt="Principal's Signature" layout="fill" objectFit="contain" objectPosition="left bottom" />
+              <Image src={principalSignatureUrl} alt="Principal's Signature" fill className="object-contain object-left-bottom" />
             )}
           </div>
           

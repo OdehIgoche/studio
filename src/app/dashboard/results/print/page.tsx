@@ -175,7 +175,7 @@ export default function PrintResult() {
             <p className="text-xs italic min-h-[20px]">Good performance. Keep it up.</p>
             <div className="h-10 border-b border-black mt-2 relative">
               {teacherSignature && (
-                <Image src={teacherSignature} alt="Teacher's Signature" layout="fill" objectFit="contain" objectPosition="left bottom" />
+                <Image src={teacherSignature} alt="Teacher's Signature" fill className="object-contain object-left-bottom" />
               )}
             </div>
           </div>
@@ -184,7 +184,7 @@ export default function PrintResult() {
             <p className="text-xs italic min-h-[20px]">Very good. Keep soaring.</p>
             <div className="h-10 border-b border-black mt-2 relative">
               {principalSignature && (
-                <Image src={principalSignature} alt="Principal's Signature" layout="fill" objectFit="contain" objectPosition="left bottom" />
+                <Image src={principalSignature} alt="Principal's Signature" fill className="object-contain object-left-bottom" />
               )}
             </div>
           </div>

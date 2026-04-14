@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Select,
@@ -43,6 +43,17 @@ export default function ResultsPage() {
   const [teacherSignature, setTeacherSignature] = useState<string | null>(null);
   const [principalDialog, setPrincipalDialog] = useState(false);
   const [teacherDialog, setTeacherDialog] = useState(false);
+
+  useEffect(() => {
+    const storedPrincipalSignature = localStorage.getItem('principalSignature');
+    if (storedPrincipalSignature) {
+      setPrincipalSignature(storedPrincipalSignature);
+    }
+    const storedTeacherSignature = localStorage.getItem('teacherSignature');
+    if (storedTeacherSignature) {
+      setTeacherSignature(storedTeacherSignature);
+    }
+  }, []);
 
   const selectedStudent = students.find((s) => s.id === selectedStudentId);
   const studentScores = scores.filter(
