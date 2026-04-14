@@ -1,6 +1,6 @@
 import type { Student, Subject, Score } from './types';
 
-const classes = ['BASIC 7A', 'BASIC 7B', 'BASIC 8A', 'BASIC 8B', 'BASIC 9A', 'BASIC 9B', 'SS1', 'SS2', 'SS3'];
+const classes = ['BASIC 7A', 'BASIC 7B', 'BASIC 8', 'BASIC 8A', 'BASIC 8B', 'BASIC 9', 'BASIC 9A', 'BASIC 9B', 'SS1', 'SS2', 'SS3'];
 const studentsPerClass = 10;
 
 const generatedStudents: Student[] = [];
@@ -21,7 +21,7 @@ for (const className of classes) {
 
 export const students: Student[] = generatedStudents;
 
-const juniorClasses = ['BASIC 7A', 'BASIC 7B', 'BASIC 8A', 'BASIC 8B', 'BASIC 9A', 'BASIC 9B'];
+const juniorClasses = ['BASIC 7A', 'BASIC 7B', 'BASIC 8', 'BASIC 8A', 'BASIC 8B', 'BASIC 9', 'BASIC 9A', 'BASIC 9B'];
 const seniorClasses = ['SS1', 'SS2', 'SS3'];
 const allSchoolClasses = [...juniorClasses, ...seniorClasses];
 
@@ -32,9 +32,9 @@ export const subjects: Subject[] = [
   { id: '4', name: 'Chemistry', classes: seniorClasses },
   { id: '5', name: 'Biology', classes: seniorClasses },
   { id: '6', name: 'History', classes: ['SS1', 'SS2', 'SS3'] },
-  { id: '7', name: 'Basic Science', classes: ['BASIC 7A', 'BASIC 7B', 'BASIC 8A', 'BASIC 8B'] },
-  { id: '8', name: 'Basic Technology', classes: ['BASIC 7A', 'BASIC 7B', 'BASIC 8A', 'BASIC 8B'] },
-  { id: '9', name: 'Social Studies', classes: ['BASIC 7A', 'BASIC 7B', 'BASIC 8A', 'BASIC 8B'] },
+  { id: '7', name: 'Basic Science', classes: ['BASIC 7A', 'BASIC 7B', 'BASIC 8', 'BASIC 8A', 'BASIC 8B'] },
+  { id: '8', name: 'Basic Technology', classes: ['BASIC 7A', 'BASIC 7B', 'BASIC 8', 'BASIC 8A', 'BASIC 8B'] },
+  { id: '9', name: 'Social Studies', classes: ['BASIC 7A', 'BASIC 7B', 'BASIC 8', 'BASIC 8A', 'BASIC 8B'] },
   { id: '10', name: 'Civic Education', classes: allSchoolClasses },
   { id: '11', name: 'Christian Religious Knowledge', classes: allSchoolClasses },
   { id: '12', name: 'Agricultural Science', classes: juniorClasses },
