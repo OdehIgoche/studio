@@ -6,6 +6,7 @@ import { Icons } from '@/components/icons';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { ArrowLeft, Download } from 'lucide-react';
 
 export default function PrintResult() {
   const searchParams = useSearchParams();
@@ -18,8 +19,8 @@ export default function PrintResult() {
     return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-background gap-4">
             <p>Student not found. Please try again.</p>
-            <Link href="/student/result">
-                <Button>Check another result</Button>
+            <Link href="/dashboard/results">
+                <Button>Back to Results</Button>
             </Link>
         </div>
     )
@@ -182,10 +183,12 @@ export default function PrintResult() {
       {/* ACTION BUTTONS */}
       <div className="text-center p-4 print:hidden flex justify-center gap-4">
         <Button onClick={() => window.print()}>
-          Print Result
+          <Download className="mr-2 h-4 w-4" />
+          Save as PDF
         </Button>
-        <Button variant="outline" onClick={() => router.push('/student/result')}>
-          Check Another Result
+        <Button variant="outline" onClick={() => router.push('/dashboard/results')}>
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to Results
         </Button>
       </div>
     </div>

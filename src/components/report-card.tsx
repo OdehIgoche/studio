@@ -58,11 +58,11 @@ export function ReportCard({ student, scores, isStudentView = false }: ReportCar
   return (
     <div className="w-full">
       <div className="w-full max-w-[900px] mx-auto mb-4 flex justify-end">
-        <Link href={`/results/print?studentId=${student.id}`} passHref>
+        <Link href={`/dashboard/results/print?studentId=${student.id}`} passHref>
             <Button asChild>
             <a>
                 <Printer className="mr-2 h-4 w-4" />
-                Print Full Report
+                View Full Report
             </a>
             </Button>
         </Link>

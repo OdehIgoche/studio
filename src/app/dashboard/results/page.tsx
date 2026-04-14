@@ -117,16 +117,6 @@ export default function ResultsPage() {
               </SelectContent>
             </Select>
           </div>
-          {selectedStudentId && (
-            <Link href={`/results/print?studentId=${selectedStudentId}`} passHref>
-              <Button asChild variant="outline">
-                <a>
-                  <Printer className="mr-2 h-4 w-4" />
-                  Print View
-                </a>
-              </Button>
-            </Link>
-          )}
         </CardContent>
       </Card>
 
