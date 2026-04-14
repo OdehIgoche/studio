@@ -16,6 +16,7 @@ export type Student = {
 export type Subject = {
   id: string;
   name: string;
+  classes?: string[];
 };
 
 export type Score = {
