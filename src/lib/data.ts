@@ -1,6 +1,6 @@
 import type { Student, Subject, Score } from './types';
 
-const classes = ['BASIC 7A', 'BASIC 7B', 'BASIC 8', 'BASIC 8A', 'BASIC 8B', 'BASIC 9', 'BASIC 9A', 'BASIC 9B', 'SS1', 'SS2', 'SS3'];
+const classes = ['BASIC 7A', 'BASIC 7B', 'BASIC 8A', 'BASIC 8B', 'BASIC 9A', 'BASIC 9B', 'SS1', 'SS2', 'SS3', 'BASIC 8', 'BASIC 9'];
 const studentsPerClass = 10;
 
 const generatedStudents: Student[] = [];
@@ -21,7 +21,7 @@ for (const className of classes) {
 
 export const students: Student[] = generatedStudents;
 
-const juniorClasses = ['BASIC 7A', 'BASIC 7B', 'BASIC 8', 'BASIC 8A', 'BASIC 8B', 'BASIC 9', 'BASIC 9A', 'BASIC 9B'];
+const juniorClasses = ['BASIC 7A', 'BASIC 7B', 'BASIC 8A', 'BASIC 8B', 'BASIC 9A', 'BASIC 9B', 'BASIC 8', 'BASIC 9'];
 const seniorClasses = ['SS1', 'SS2', 'SS3'];
 const allSchoolClasses = [...juniorClasses, ...seniorClasses];
 
@@ -32,9 +32,9 @@ export const subjects: Subject[] = [
   { id: '4', name: 'Chemistry', classes: seniorClasses },
   { id: '5', name: 'Biology', classes: seniorClasses },
   { id: '6', name: 'History', classes: ['SS1', 'SS2', 'SS3'] },
-  { id: '7', name: 'Basic Science', classes: ['BASIC 7A', 'BASIC 7B', 'BASIC 8', 'BASIC 8A', 'BASIC 8B'] },
-  { id: '8', name: 'Basic Technology', classes: ['BASIC 7A', 'BASIC 7B', 'BASIC 8', 'BASIC 8A', 'BASIC 8B'] },
-  { id: '9', name: 'Social Studies', classes: ['BASIC 7A', 'BASIC 7B', 'BASIC 8', 'BASIC 8A', 'BASIC 8B'] },
+  { id: '7', name: 'Basic Science', classes: juniorClasses },
+  { id: '8', name: 'Basic Technology', classes: juniorClasses },
+  { id: '9', name: 'Social Studies', classes: juniorClasses },
   { id: '10', name: 'Civic Education', classes: allSchoolClasses },
   { id: '11', name: 'Christian Religious Knowledge', classes: allSchoolClasses },
   { id: '12', name: 'Agricultural Science', classes: juniorClasses },
@@ -66,3 +66,21 @@ export const scores: Score[] = [
   { studentId: '3', subjectId: '5', subjectName: 'Biology', ca1: 12, ca2: 13, ca3: 14, exam: 26, classAverage: 70, highestInClass: 93, lowestInClass: 48, positionInClass: 7 },
   { studentId: '3', subjectId: '6', subjectName: 'History', ca1: 17, ca2: 18, ca3: 19, exam: 34, classAverage: 80, highestInClass: 96, lowestInClass: 55, positionInClass: 2 },
 ];
+
+function generateRandomCode(length: number) {
+    const characters = 'ABCDEFGHIJKLMNPQRSTUVWXYZ123456789';
+    let result = '';
+    for (let i = 0; i < length; i++) {
+        result += characters.charAt(Math.floor(Math.random() * characters.length));
+    }
+    return result;
+}
+
+// Generate a pool of unique codes, more than the number of students
+const codeCount = students.length * 2;
+const generatedCodes = new Set<string>();
+while (generatedCodes.size < codeCount) {
+    generatedCodes.add(generateRandomCode(6));
+}
+
+export const resultCodes: string[] = Array.from(generatedCodes);
