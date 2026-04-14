@@ -83,4 +83,6 @@ while (generatedCodes.size < codeCount) {
     generatedCodes.add(generateRandomCode(6));
 }
 
-export const resultCodes: string[] = Array.from(generatedCodes);
+const testCodes = ['A1B2C3', 'D4E5F6', 'G7H8I9'];
+
+export const resultCodes: string[] = [...testCodes, ...Array.from(generatedCodes)];
