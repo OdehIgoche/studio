@@ -48,6 +48,9 @@ export default function ResultsPage() {
     a.localeCompare(b)
   );
 
+  const basicClasses = sortedClasses.filter(c => c.startsWith('BASIC'));
+  const seniorClasses = sortedClasses.filter(c => c.startsWith('SS'));
+
   const handleClassChange = (value: string) => {
     setSelectedClass(value);
     setSelectedStudentId(null); // Reset student selection when class changes
@@ -69,11 +72,22 @@ export default function ResultsPage() {
                 <SelectValue placeholder="Select a class..." />
               </SelectTrigger>
               <SelectContent>
-                {sortedClasses.map((className) => (
-                  <SelectItem key={className} value={className}>
-                    {className}
-                  </SelectItem>
-                ))}
+                <SelectGroup>
+                  <SelectLabel>BASIC</SelectLabel>
+                  {basicClasses.map((className) => (
+                    <SelectItem key={className} value={className}>
+                      {className}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+                <SelectGroup>
+                  <SelectLabel>SS</SelectLabel>
+                  {seniorClasses.map((className) => (
+                    <SelectItem key={className} value={className}>
+                      {className}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
               </SelectContent>
             </Select>
 

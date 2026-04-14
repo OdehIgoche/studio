@@ -24,12 +24,15 @@ import { Label } from "@/components/ui/label";
 import { PlusCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { subjects, students } from "@/lib/data";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function SubjectsPage() {
   const [selectedClass, setSelectedClass] = useState<string | null>(null);
 
   const sortedClasses = [...new Set(students.map(s => s.class))].sort((a, b) => a.localeCompare(b));
+  
+  const basicClasses = sortedClasses.filter(c => c.startsWith('BASIC'));
+  const seniorClasses = sortedClasses.filter(c => c.startsWith('SS'));
 
   const filteredSubjects = selectedClass
     ? subjects.filter(subject => subject.classes?.includes(selectedClass))
@@ -79,11 +82,22 @@ export default function SubjectsPage() {
                   <SelectValue placeholder="Select a class..." />
                 </SelectTrigger>
                 <SelectContent>
-                  {sortedClasses.map((className) => (
-                    <SelectItem key={className} value={className}>
-                      {className}
-                    </SelectItem>
-                  ))}
+                  <SelectGroup>
+                    <SelectLabel>BASIC</SelectLabel>
+                    {basicClasses.map((className) => (
+                      <SelectItem key={className} value={className}>
+                        {className}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                  <SelectGroup>
+                    <SelectLabel>SS</SelectLabel>
+                    {seniorClasses.map((className) => (
+                      <SelectItem key={className} value={className}>
+                        {className}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
                 </SelectContent>
               </Select>
           </div>
