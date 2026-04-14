@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -30,7 +30,7 @@ import {
 } from "@/components/ui/select";
 import { students, subjects } from "@/lib/data";
 import { useToast } from "@/hooks/use-toast";
-import type { Student } from "@/lib/types";
+import type { Student, Subject } from "@/lib/types";
 import { FileUp } from "lucide-react";
 
 export default function ScoresPage() {
@@ -39,6 +39,7 @@ export default function ScoresPage() {
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(
     null
   );
+  const [filteredSubjects, setFilteredSubjects] = useState<Subject[]>([]);
   const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
 
 
@@ -62,6 +63,17 @@ export default function ScoresPage() {
     setSelectedClass(value);
     setSelectedStudentId(null); // Reset student selection when class changes
   };
+  
+  useEffect(() => {
+    if (selectedClass) {
+      const classSubjects = subjects.filter(
+        (subject) => subject.classes?.includes(selectedClass)
+      );
+      setFilteredSubjects(classSubjects);
+    } else {
+      setFilteredSubjects([]);
+    }
+  }, [selectedClass]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -204,16 +216,22 @@ export default function ScoresPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="subject">Subject</Label>
-              <Select name="subjectId">
+              <Select name="subjectId" disabled={!selectedClass}>
                 <SelectTrigger id="subject">
                   <SelectValue placeholder="Select a subject" />
                 </SelectTrigger>
                 <SelectContent>
-                  {subjects.map((subject) => (
-                    <SelectItem key={subject.id} value={subject.id}>
-                      {subject.name}
-                    </SelectItem>
-                  ))}
+                  {filteredSubjects.length > 0 ? (
+                    filteredSubjects.map((subject) => (
+                      <SelectItem key={subject.id} value={subject.id}>
+                        {subject.name}
+                      </SelectItem>
+                    ))
+                  ) : (
+                     <div className="p-2 text-sm text-center text-muted-foreground">
+                        Please select a class to see its subjects.
+                      </div>
+                  )}
                 </SelectContent>
               </Select>
             </div>
@@ -223,33 +241,33 @@ export default function ScoresPage() {
               </Label>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
                 <div className="space-y-2">
-                  <Label htmlFor="ca1">CA 1 (20)</Label>
+                  <Label htmlFor="ca1">CA 1 (10)</Label>
                   <Input
                     id="ca1"
                     type="number"
                     min="0"
-                    max="20"
-                    placeholder="e.g., 18"
+                    max="10"
+                    placeholder="e.g., 8"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="ca2">CA 2 (20)</Label>
+                  <Label htmlFor="ca2">CA 2 (10)</Label>
                   <Input
                     id="ca2"
                     type="number"
                     min="0"
-                    max="20"
-                    placeholder="e.g., 15"
+                    max="10"
+                    placeholder="e.g., 9"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="ca3">CA 3 (20)</Label>
+                  <Label htmlFor="ca3">CA 3 (10)</Label>
                   <Input
                     id="ca3"
                     type="number"
                     min="0"
-                    max="20"
-                    placeholder="e.g., 20"
+                    max="10"
+                    placeholder="e.g., 10"
                   />
                 </div>
               </div>
@@ -258,13 +276,13 @@ export default function ScoresPage() {
               <Label className="text-base font-medium">Examination</Label>
               <div className="mt-2">
                 <div className="space-y-2">
-                  <Label htmlFor="exam">Exam (40)</Label>
+                  <Label htmlFor="exam">Exam (70)</Label>
                   <Input
                     id="exam"
                     type="number"
                     min="0"
-                    max="40"
-                    placeholder="e.g., 35"
+                    max="70"
+                    placeholder="e.g., 65"
                   />
                 </div>
               </div>
