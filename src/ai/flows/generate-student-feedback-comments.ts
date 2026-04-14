@@ -61,7 +61,7 @@ Character Traits:
 Additional Teacher Observations: {{{teacherComments}}}
 {{/if}}
 
-Please provide a personalized feedback comment for {{{studentName}}} based on the information above. The comment should be suitable for a termly report card and address both academic progress and personal attributes.
+Please provide a personalized feedback comment for the principal for {{{studentName}}} based on the information above. The comment must be a single, concise sentence of less than 10 words.
 `,
 });
 

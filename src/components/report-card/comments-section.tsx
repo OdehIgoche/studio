@@ -32,6 +32,7 @@ type CommentsSectionProps = {
 export function CommentsSection({ student, scores, characterTraits, isStudentView = false, principalSignatureUrl, teacherSignatureUrl }: CommentsSectionProps) {
   const { toast } = useToast();
   const [teacherComment, setTeacherComment] = useState("Good performance. Keep it up.");
+  const [principalComment, setPrincipalComment] = useState(isStudentView ? "Very good. Keep soaring." : "");
 
   const initialState: FormState = { message: "", feedback: null };
   const [state, formAction] = useFormState(generateFeedbackAction, initialState);
@@ -44,9 +45,10 @@ export function CommentsSection({ student, scores, characterTraits, isStudentVie
         description: state.message,
       });
     }
+    if (state.feedback) {
+      setPrincipalComment(state.feedback);
+    }
   }, [state, toast]);
-
-  const principalComment = state.feedback ?? (isStudentView ? "Very good. Keep soaring." : null);
 
   return (
     <div className="border-t-2 border-black p-2 grid grid-cols-2 gap-4">
@@ -79,9 +81,19 @@ export function CommentsSection({ student, scores, characterTraits, isStudentVie
           <input type="hidden" name="teacherComments" value={teacherComment} />
 
           <p className="font-bold">Principal's Comment/Signature</p>
-          <p className="text-xs italic min-h-[20px]">
-            {principalComment ?? (isStudentView ? "" : "AI-generated comment will appear here.")}
-          </p>
+          {isStudentView ? (
+            <p className="text-xs italic min-h-[20px]">
+              {principalComment}
+            </p>
+          ) : (
+            <Textarea
+              value={principalComment}
+              onChange={(e) => setPrincipalComment(e.target.value)}
+              rows={2}
+              placeholder="AI-generated comment will appear here."
+              className="mt-1 text-xs italic min-h-[20px] p-1"
+            />
+          )}
           <div className="h-10 border-b border-black mt-2 relative">
             {principalSignatureUrl && (
               <Image src={principalSignatureUrl} alt="Principal's Signature" fill className="object-contain object-left-bottom" />
