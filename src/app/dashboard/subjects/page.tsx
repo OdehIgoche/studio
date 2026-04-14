@@ -29,11 +29,33 @@ import { Checkbox } from "@/components/ui/checkbox";
 
 export default function SubjectsPage() {
   const [selectedClass, setSelectedClass] = useState<string | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [selectedClasses, setSelectedClasses] = useState<string[]>([]);
 
   const sortedClasses = [...new Set(students.map(s => s.class))].sort((a, b) => a.localeCompare(b));
   
   const basicClasses = sortedClasses.filter(c => c.startsWith('BASIC'));
   const seniorClasses = sortedClasses.filter(c => c.startsWith('SS'));
+
+  const handleSelectAll = (group: 'basic' | 'senior', checked: boolean) => {
+    const classesToChange = group === 'basic' ? basicClasses : seniorClasses;
+    if (checked) {
+      setSelectedClasses(prev => [...new Set([...prev, ...classesToChange])]);
+    } else {
+      setSelectedClasses(prev => prev.filter(c => !classesToChange.includes(c)));
+    }
+  };
+
+  const handleClassChange = (className: string, checked: boolean) => {
+    if (checked) {
+      setSelectedClasses(prev => [...prev, className]);
+    } else {
+      setSelectedClasses(prev => prev.filter(c => c !== className));
+    }
+  };
+
+  const areAllBasicSelected = basicClasses.length > 0 && basicClasses.every(c => selectedClasses.includes(c));
+  const areAllSeniorSelected = seniorClasses.length > 0 && seniorClasses.every(c => selectedClasses.includes(c));
 
   const filteredSubjects = selectedClass
     ? subjects.filter(subject => subject.classes?.includes(selectedClass))
@@ -43,7 +65,12 @@ export default function SubjectsPage() {
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-semibold">Subjects Offered</h2>
-        <Dialog>
+        <Dialog open={dialogOpen} onOpenChange={(open) => {
+          setDialogOpen(open);
+          if (!open) {
+            setSelectedClasses([]); // Reset on close
+          }
+        }}>
           <DialogTrigger asChild>
             <Button>
               <PlusCircle className="mr-2 h-4 w-4" /> Add Subject
@@ -70,23 +97,45 @@ export default function SubjectsPage() {
                 </Label>
                 <div className="col-span-3 grid grid-cols-2 gap-4">
                     <div>
-                        <h4 className="font-medium text-sm mb-2">BASIC</h4>
-                        <div className="space-y-2">
+                        <div className="flex items-center gap-2 mb-2">
+                           <Checkbox
+                                id="select-all-basic"
+                                onCheckedChange={(checked) => handleSelectAll('basic', checked as boolean)}
+                                checked={areAllBasicSelected}
+                            />
+                            <Label htmlFor="select-all-basic" className="font-medium text-sm cursor-pointer">BASIC</Label>
+                        </div>
+                        <div className="space-y-2 pl-6">
                             {basicClasses.map((className) => (
                                 <div key={className} className="flex items-center gap-2">
-                                    <Checkbox id={`class-${className}`} />
+                                    <Checkbox 
+                                      id={`class-${className}`} 
+                                      onCheckedChange={(checked) => handleClassChange(className, checked as boolean)}
+                                      checked={selectedClasses.includes(className)}
+                                    />
                                     <Label htmlFor={`class-${className}`} className="font-normal cursor-pointer">{className}</Label>
                                 </div>
                             ))}
                         </div>
                     </div>
                     <div>
-                        <h4 className="font-medium text-sm mb-2">SS</h4>
-                        <div className="space-y-2">
+                         <div className="flex items-center gap-2 mb-2">
+                            <Checkbox
+                                id="select-all-ss"
+                                onCheckedChange={(checked) => handleSelectAll('senior', checked as boolean)}
+                                checked={areAllSeniorSelected}
+                            />
+                            <Label htmlFor="select-all-ss" className="font-medium text-sm cursor-pointer">SS</Label>
+                        </div>
+                        <div className="space-y-2 pl-6">
                             {seniorClasses.map((className) => (
                                 <div key={className} className="flex items-center gap-2">
-                                    <Checkbox id={`class-${className}`} />
-                                    <Label htmlFor={`class-${className}`} className="font-normal cursor-pointer">{className}</Label>
+                                    <Checkbox 
+                                      id={`class-${className}-ss`} 
+                                      onCheckedChange={(checked) => handleClassChange(className, checked as boolean)}
+                                      checked={selectedClasses.includes(className)}
+                                    />
+                                    <Label htmlFor={`class-${className}-ss`} className="font-normal cursor-pointer">{className}</Label>
                                 </div>
                             ))}
                         </div>
