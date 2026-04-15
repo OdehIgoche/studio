@@ -32,9 +32,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { students, scores } from "@/lib/data";
 import type { Student } from "@/lib/types";
-import { Upload } from "lucide-react";
+import { Upload, Download, Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
 
 export default function ResultsPage() {
+  const { toast } = useToast();
   const [selectedClass, setSelectedClass] = useState<string | null>(null);
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(
     null
@@ -43,6 +46,7 @@ export default function ResultsPage() {
   const [teacherSignature, setTeacherSignature] = useState<string | null>(null);
   const [principalDialog, setPrincipalDialog] = useState(false);
   const [teacherDialog, setTeacherDialog] = useState(false);
+  const [isZipping, setIsZipping] = useState(false);
 
   useEffect(() => {
     const storedPrincipalSignature = localStorage.getItem('principalSignature');
@@ -104,16 +108,105 @@ export default function ResultsPage() {
     }
   };
 
+  const handleDownloadAll = async () => {
+    if (!selectedClass) return;
+
+    setIsZipping(true);
+    toast({
+        title: 'Preparing ZIP file...',
+        description: `Processing reports for ${selectedClass}. This may take a moment.`,
+    });
+
+    const JSZip = (await import('jszip')).default;
+    const html2canvas = (await import('html2canvas')).default;
+    const jspdf = (await import('jspdf')).default;
+    const { saveAs } = (await import('file-saver'));
+
+    const zip = new JSZip();
+    const studentsInClass = groupedStudents[selectedClass];
+
+    const iframe = document.createElement('iframe');
+    iframe.style.visibility = 'hidden';
+    document.body.appendChild(iframe);
+
+    const generatePdfForStudent = (student: Student) => {
+        return new Promise<void>((resolve, reject) => {
+            iframe.src = `/dashboard/results/print?studentId=${student.id}`;
+            const timeout = setTimeout(() => {
+                reject(new Error(`Timeout generating PDF for ${student.name}`));
+            }, 10000); // 10 second timeout per student
+
+            iframe.onload = async () => {
+                clearTimeout(timeout);
+                try {
+                    const reportElement = iframe.contentWindow?.document.querySelector('#report-card');
+                    if (reportElement) {
+                        const canvas = await html2canvas(reportElement as HTMLElement, { scale: 2 });
+                        const imgData = canvas.toDataURL('image/png');
+                        const pdf = new jspdf('p', 'mm', 'a4');
+                        const pdfWidth = pdf.internal.pageSize.getWidth();
+                        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                        const pdfBlob = pdf.output('blob');
+                        zip.file(`${student.name.replace(/ /g, '_')}_report.pdf`, pdfBlob);
+                    }
+                    resolve();
+                } catch (error) {
+                    reject(error);
+                }
+            };
+            iframe.onerror = () => {
+                clearTimeout(timeout);
+                reject(new Error(`Failed to load report for ${student.name}`));
+            };
+        });
+    };
+
+    for (const student of studentsInClass) {
+        try {
+            await generatePdfForStudent(student);
+        } catch(error) {
+            console.error(error);
+            toast({
+                variant: 'destructive',
+                title: 'PDF Generation Error',
+                description: `Could not generate report for ${student.name}. Skipping.`,
+            });
+        }
+    }
+
+    document.body.removeChild(iframe);
+
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    saveAs(zipBlob, `${selectedClass.replace(/ /g, '_')}_reports.zip`);
+
+    setIsZipping(false);
+    toast({
+        title: 'Download Ready',
+        description: `Your ZIP file for ${selectedClass} has been generated.`,
+    });
+};
+
 
   return (
     <div className="space-y-6">
       <Card>
         <CardHeader>
-            <div>
-              <CardTitle className="font-headline">Generate & View Reports</CardTitle>
-              <CardDescription>
-                Select a class, then a student to view and generate their report card. Use the "Print View" button for a detailed, printable version.
-              </CardDescription>
+            <div className="flex justify-between items-center">
+              <div>
+                <CardTitle className="font-headline">Generate & View Reports</CardTitle>
+                <CardDescription>
+                  Select a class, then a student to view their report card, or download all reports for a class.
+                </CardDescription>
+              </div>
+              <Button onClick={handleDownloadAll} disabled={!selectedClass || isZipping}>
+                {isZipping ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Download className="mr-2 h-4 w-4" />
+                )}
+                Download Class Reports
+              </Button>
             </div>
         </CardHeader>
         <CardContent className="space-y-4">

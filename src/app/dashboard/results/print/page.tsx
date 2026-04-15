@@ -56,7 +56,7 @@ export default function PrintResult() {
 
   return (
     <div className="bg-white text-black p-4 print:p-0 font-sans">
-      <div className="max-w-[900px] mx-auto border-2 border-black text-[12px] leading-tight">
+      <div id="report-card" className="max-w-[900px] mx-auto border-2 border-black text-[12px] leading-tight">
 
         {/* HEADER */}
         <div className="flex items-center justify-between border-b-2 border-black p-2">
