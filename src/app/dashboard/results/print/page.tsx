@@ -8,6 +8,9 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ArrowLeft, Download } from 'lucide-react';
+import { TraitsTable } from '@/components/report-card/traits-table';
+import { CommentsSection } from '@/components/report-card/comments-section';
+import type { Score } from '@/lib/types';
 
 export default function PrintResult() {
   const searchParams = useSearchParams();
@@ -15,6 +18,7 @@ export default function PrintResult() {
   const studentId = searchParams.get('studentId');
   const [principalSignature, setPrincipalSignature] = useState<string | null>(null);
   const [teacherSignature, setTeacherSignature] = useState<string | null>(null);
+  const [characterTraits, setCharacterTraits] = useState("");
 
   useEffect(() => {
     setPrincipalSignature(localStorage.getItem('principalSignature'));
@@ -36,9 +40,18 @@ export default function PrintResult() {
 
   const studentScores = scores.filter(score => score.studentId === studentId);
 
+  const getGradeAndRemark = (score: number) => {
+    if (score >= 80) return { grade: "A", remark: "Excellent" };
+    if (score >= 65) return { grade: "B", remark: "Very Good" };
+    if (score >= 50) return { grade: "C", remark: "Credit" };
+    if (score < 50) return { grade: "F", remark: "Fail" };
+    return { grade: "F", remark: "Fail" };
+  };
+
   const reportData = studentScores.map(score => {
     const total = (score.ca1 ?? 0) + (score.ca2 ?? 0) + (score.ca3 ?? 0) + (score.exam ?? 0);
-    return { ...score, total };
+    const { grade, remark } = getGradeAndRemark(total);
+    return { ...score, total, grade, remark };
   });
 
   const grandTotal = reportData.reduce((acc, item) => acc + item.total, 0);
@@ -46,12 +59,13 @@ export default function PrintResult() {
   const totalSubjects = reportData.length;
   const maxTotal = totalSubjects * 100;
 
-  const getGradeAndRemark = (score: number) => {
-    if (score >= 80) return { grade: "A", remark: "Excellent" };
-    if (score >= 65) return { grade: "B", remark: "Very Good" };
-    if (score >= 50) return { grade: "C", remark: "Credit" };
-    if (score < 50) return { grade: "F", remark: "Fail" };
-    return { grade: "F", remark: "Fail" };
+  const formatPosition = (pos?: number) => {
+    if (!pos || pos === 0) return '-';
+    const j = pos % 10, k = pos % 100;
+    if (j == 1 && k != 11) return pos + "st";
+    if (j == 2 && k != 12) return pos + "nd";
+    if (j == 3 && k != 13) return pos + "rd";
+    return pos + "th";
   };
 
   return (
@@ -112,9 +126,7 @@ export default function PrintResult() {
             </tr>
           </thead>
           <tbody>
-            {reportData.map(item => {
-               const { grade, remark } = getGradeAndRemark(item.total);
-               return (
+            {reportData.map(item => (
                 <tr key={item.subjectId}>
                   <td className="border border-black px-1">{item.subjectName}</td>
                   <td className="border border-black px-1 text-center">{item.ca1?.toFixed(2) ?? '-'}</td>
@@ -125,12 +137,11 @@ export default function PrintResult() {
                   <td className="border border-black px-1 text-center">{item.highestInClass?.toFixed(2) ?? '-'}</td>
                   <td className="border border-black px-1 text-center">{item.lowestInClass?.toFixed(2) ?? '-'}</td>
                   <td className="border border-black px-1 text-center">{item.classAverage?.toFixed(2) ?? '-'}</td>
-                  <td className="border border-black px-1 text-center">{item.positionInClass ? `${item.positionInClass}${['st', 'nd', 'rd'][((item.positionInClass+90)%100-10)%10-1]||'th'}`: '-'}</td>
-                  <td className="border border-black px-1 text-center">{grade}</td>
-                  <td className="border border-black px-1">{remark}</td>
+                  <td className="border border-black px-1 text-center">{formatPosition(item.positionInClass)}</td>
+                  <td className="border border-black px-1 text-center">{item.grade}</td>
+                  <td className="border border-black px-1">{item.remark}</td>
                 </tr>
-               )
-            })}
+            ))}
           </tbody>
         </table>
 
@@ -147,48 +158,16 @@ export default function PrintResult() {
           <p><strong>Next Term Begins:</strong> 20/04/2026</p>
         </div>
 
-        {/* TRAITS */}
-        <div className="border-t-2 border-black p-2">
-          <p className="font-bold text-center mb-1">
-            General character Traits - keys: 5 - Excellent, 4 - Very Good, 3 - Good, 2 - Fair, 1 - Poor
-          </p>
-          <div className="grid grid-cols-3 gap-2">
-            <p>Punctuality: 4</p>
-            <p>Sense of Responsibility: 3</p>
-            <p>Organisational Ability: 4</p>
-            <p>Neatness: 4</p>
-            <p>Communication Skills: 4</p>
-            <p>Initiative: 3</p>
-            <p>Politeness: 4</p>
-            <p>Relationship with Teacher: 4</p>
-            <p>Class Attendance: 4</p>
-            <p>Handwriting: 3</p>
-            <p>Sports: 5</p>
-            <p>Health: 4</p>
-          </div>
-        </div>
-
-        {/* COMMENTS */}
-        <div className="border-t-2 border-black p-2 grid grid-cols-2 gap-4">
-          <div>
-            <p className="font-bold">Class Teacher's Comment/Signature</p>
-            <p className="text-xs italic min-h-[20px]">Good performance. Keep it up.</p>
-            <div className="h-10 border-b border-black mt-2 relative">
-              {teacherSignature && (
-                <Image src={teacherSignature} alt="Teacher's Signature" fill className="object-contain object-left-bottom" />
-              )}
-            </div>
-          </div>
-          <div>
-            <p className="font-bold">Principal's Comment/Signature</p>
-            <p className="text-xs italic min-h-[20px]">Very good. Keep soaring.</p>
-            <div className="h-10 border-b border-black mt-2 relative">
-              {principalSignature && (
-                <Image src={principalSignature} alt="Principal's Signature" fill className="object-contain object-left-bottom" />
-              )}
-            </div>
-          </div>
-        </div>
+        <TraitsTable isStudentView={true} onTraitsChange={setCharacterTraits} />
+        
+        <CommentsSection 
+            student={student} 
+            scores={studentScores as Score[]} 
+            characterTraits={characterTraits} 
+            isStudentView={true}
+            principalSignatureUrl={principalSignature}
+            teacherSignatureUrl={teacherSignature}
+        />
 
         {/* FOOTER */}
         <div className="border-t-2 border-black text-center p-2 text-[11px] font-bold">

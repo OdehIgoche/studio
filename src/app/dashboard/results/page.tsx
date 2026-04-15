@@ -111,6 +111,15 @@ export default function ResultsPage() {
   const handleDownloadAll = async () => {
     if (!selectedClass) return;
 
+    if (!principalSignature || !teacherSignature) {
+      toast({
+        variant: "destructive",
+        title: "Signatures Missing",
+        description: "Please upload principal and teacher signatures before downloading.",
+      });
+      return;
+    }
+
     setIsZipping(true);
     toast({
         title: 'Preparing ZIP file...',
