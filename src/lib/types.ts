@@ -23,6 +23,7 @@ export type Score = {
   studentId: string;
   subjectId: string;
   subjectName: string;
+  term: "FIRST TERM" | "SECOND TERM" | "THIRD TERM";
   ca1?: number;
   ca2?: number;
   ca3?: number;

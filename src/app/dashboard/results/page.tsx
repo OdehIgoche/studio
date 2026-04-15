@@ -39,6 +39,7 @@ import { useToast } from "@/hooks/use-toast";
 export default function ResultsPage() {
   const { toast } = useToast();
   const [selectedClass, setSelectedClass] = useState<string | null>(null);
+  const [selectedTerm, setSelectedTerm] = useState<string>("SECOND TERM");
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(
     null
   );
@@ -60,7 +61,12 @@ export default function ResultsPage() {
   }, []);
 
   const selectedStudent = students.find((s) => s.id === selectedStudentId);
+  
   const studentScores = scores.filter(
+    (score) => score.studentId === selectedStudentId && score.term === selectedTerm
+  );
+
+  const allStudentScoresForCumulative = scores.filter(
     (score) => score.studentId === selectedStudentId
   );
 
@@ -140,7 +146,7 @@ export default function ResultsPage() {
 
     const generatePdfForStudent = (student: Student) => {
         return new Promise<void>((resolve, reject) => {
-            iframe.src = `/dashboard/results/print?studentId=${student.id}`;
+            iframe.src = `/dashboard/results/print?studentId=${student.id}&term=${selectedTerm}`;
             const timeout = setTimeout(() => {
                 reject(new Error(`Timeout generating PDF for ${student.name}`));
             }, 10000); // 10 second timeout per student
@@ -148,7 +154,7 @@ export default function ResultsPage() {
             iframe.onload = async () => {
                 clearTimeout(timeout);
                 try {
-                    const reportElement = iframe.contentWindow?.document.querySelector('#report-card');
+                    const reportElement = iframe.contentWindow?.document.querySelector('#report-card-container');
                     if (reportElement) {
                         const canvas = await html2canvas(reportElement as HTMLElement, { scale: 2 });
                         const imgData = canvas.toDataURL('image/png');
@@ -219,8 +225,8 @@ export default function ResultsPage() {
             </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-[1fr,auto,1fr] gap-4 items-end">
-            <div className="space-y-1 md:col-start-1">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+            <div className="space-y-1 md:col-span-1">
                 <Label htmlFor="class-select">Select Class</Label>
                 <Select onValueChange={handleClassChange} value={selectedClass ?? ""}>
                 <SelectTrigger id="class-select">
@@ -246,8 +252,22 @@ export default function ResultsPage() {
                 </SelectContent>
                 </Select>
             </div>
+            
+            <div className="space-y-1 md:col-span-1">
+              <Label htmlFor="term-select">Select Term</Label>
+              <Select onValueChange={setSelectedTerm} value={selectedTerm}>
+                <SelectTrigger id="term-select">
+                  <SelectValue placeholder="Select a term..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="FIRST TERM">FIRST TERM</SelectItem>
+                  <SelectItem value="SECOND TERM">SECOND TERM</SelectItem>
+                  <SelectItem value="THIRD TERM">THIRD TERM</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:flex gap-2 md:col-start-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:flex gap-2 md:col-span-1">
                 <Dialog open={principalDialog} onOpenChange={setPrincipalDialog}>
                     <DialogTrigger asChild>
                         <Button variant="outline" className="w-full justify-center"><Upload className="mr-2 h-4 w-4" /> Principal Signature</Button>
@@ -274,7 +294,7 @@ export default function ResultsPage() {
                 </Dialog>
             </div>
             
-            <div className="space-y-1 md:col-start-3">
+            <div className="space-y-1 md:col-span-1">
                 <Label htmlFor="student-select">Select Student</Label>
                 <Select
                 onValueChange={(value) => setSelectedStudentId(value)}
@@ -311,6 +331,8 @@ export default function ResultsPage() {
           <ReportCard
             student={selectedStudent}
             scores={studentScores}
+            allScores={allStudentScoresForCumulative}
+            term={selectedTerm}
             principalSignatureUrl={principalSignature}
             teacherSignatureUrl={teacherSignature}
           />
@@ -318,7 +340,7 @@ export default function ResultsPage() {
           <Card>
             <CardContent className="pt-6">
               <p>
-                No scores found for {selectedStudent?.name}. Please enter scores
+                No scores found for {selectedStudent?.name} for {selectedTerm}. Please enter scores
                 first.
               </p>
             </CardContent>

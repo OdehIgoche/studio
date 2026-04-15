@@ -6,6 +6,7 @@ import { Button } from "./ui/button";
 import Link from "next/link";
 import { Printer } from "lucide-react";
 import Image from "next/image";
+import { CumulativeReport } from "./cumulative-report";
 
 import { Icons } from "@/components/icons";
 import { TraitsTable } from "./report-card/traits-table";
@@ -14,6 +15,8 @@ import { CommentsSection } from "./report-card/comments-section";
 type ReportCardProps = {
   student: Student;
   scores: Score[];
+  allScores: Score[];
+  term: string;
   isStudentView?: boolean;
   principalSignatureUrl?: string | null;
   teacherSignatureUrl?: string | null;
@@ -43,7 +46,7 @@ const formatPosition = (pos?: number) => {
 };
 
 
-export function ReportCard({ student, scores, isStudentView = false, principalSignatureUrl, teacherSignatureUrl }: ReportCardProps) {
+export function ReportCard({ student, scores, allScores, term, isStudentView = false, principalSignatureUrl, teacherSignatureUrl }: ReportCardProps) {
   const [characterTraits, setCharacterTraits] = useState("");
 
   const reportData: ReportData[] = scores.map(score => {
@@ -60,7 +63,7 @@ export function ReportCard({ student, scores, isStudentView = false, principalSi
   return (
     <div className="w-full">
       <div className="w-full max-w-[900px] mx-auto mb-4 flex justify-end">
-        <Link href={`/dashboard/results/print?studentId=${student.id}`} passHref>
+        <Link href={`/dashboard/results/print?studentId=${student.id}&term=${term}`} passHref>
             <Button asChild>
             <a>
                 <Printer className="mr-2 h-4 w-4" />
@@ -103,7 +106,7 @@ export function ReportCard({ student, scores, isStudentView = false, principalSi
             <p><strong>Learner's Name:</strong> {student.name}</p>
           </div>
           <div className="grid grid-cols-4 gap-x-4">
-            <p><strong>Term:</strong> SECOND TERM</p>
+            <p><strong>Term:</strong> {term}</p>
             <p><strong>Class:</strong> {student.class}</p>
             <p><strong>Session:</strong> 2025/2026</p>
             <p><strong>Gender:</strong> {student.gender}</p>
@@ -173,6 +176,10 @@ export function ReportCard({ student, scores, isStudentView = false, principalSi
         </div>
 
       </div>
+
+      {term === 'THIRD TERM' && (
+        <CumulativeReport student={student} allScores={allScores} />
+      )}
     </div>
   );
 }
