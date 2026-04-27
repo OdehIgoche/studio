@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -14,25 +17,50 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Icons } from "@/components/icons";
 import Link from "next/link";
-import { CheckCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Loader2, CheckCircle } from "lucide-react";
 
 export default function SignupPage() {
-  const [isSignedUp, setIsSignedUp] = useState(false);
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [isSignedUp, setIsSignedUp] = useState(false);
 
-  const handleSignup = (e: React.FormEvent) => {
+  const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError("");
+
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
       return;
     }
-    setError("");
-    // In a real app, you'd have user creation logic here.
-    // For this demo, we just simulate a successful signup.
-    setIsSignedUp(true);
+
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const credential = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(credential.user, { displayName: name });
+      setIsSignedUp(true);
+    } catch (err: unknown) {
+      const code = (err as { code?: string }).code;
+      if (code === "auth/email-already-in-use") {
+        setError("An account with this email already exists.");
+      } else if (code === "auth/invalid-email") {
+        setError("Please enter a valid email address.");
+      } else {
+        setError("Something went wrong. Please try again.");
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -42,15 +70,13 @@ export default function SignupPage() {
           <>
             <CardHeader className="text-center">
               <div className="flex justify-center items-center mb-4">
-                 <CheckCircle className="h-12 w-12 text-green-500" />
+                <CheckCircle className="h-12 w-12 text-green-500" />
               </div>
               <CardTitle className="font-headline text-2xl">Registration Successful</CardTitle>
-              <CardDescription>You have been added and can now log in.</CardDescription>
+              <CardDescription>Your account has been created. You can now log in.</CardDescription>
             </CardHeader>
             <CardContent className="flex justify-center">
-              <Link href="/" passHref>
-                <Button>Go to Login</Button>
-              </Link>
+              <Button onClick={() => router.push("/")}>Go to Login</Button>
             </CardContent>
           </>
         ) : (
@@ -66,11 +92,25 @@ export default function SignupPage() {
               <form onSubmit={handleSignup} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="name">Full Name</Label>
-                  <Input id="name" type="text" placeholder="e.g. Jane Doe" required />
+                  <Input
+                    id="name"
+                    type="text"
+                    placeholder="e.g. Jane Doe"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="email">Email</Label>
-                  <Input id="email" type="email" placeholder="user@example.com" required />
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="user@example.com"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="password">Password</Label>
@@ -95,13 +135,12 @@ export default function SignupPage() {
 
                 {error && (
                   <Alert variant="destructive">
-                    <AlertDescription className="text-center">
-                      {error}
-                    </AlertDescription>
+                    <AlertDescription>{error}</AlertDescription>
                   </Alert>
                 )}
 
-                <Button type="submit" className="w-full">
+                <Button type="submit" className="w-full" disabled={loading}>
+                  {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                   Create Account
                 </Button>
               </form>

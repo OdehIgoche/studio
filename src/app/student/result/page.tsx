@@ -14,86 +14,80 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Icons } from "@/components/icons";
-import { students, scores, resultCodes } from "@/lib/data";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
+import {
+  getResultCode,
+  claimResultCode,
+  hasStudentClaimedCode,
+  getStudentByAdmissionNo,
+  getScoresForStudent,
+} from "@/lib/firebase-db";
 
 export default function StudentResultPage() {
   const [accessCode, setAccessCode] = useState("");
   const [admissionNo, setAdmissionNo] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setLoading(true);
 
-    if (!accessCode || !admissionNo) {
-      setError("Please enter an access code and admission number.");
-      return;
-    }
-    
-    const upperCaseAccessCode = accessCode.toUpperCase();
+    const code = accessCode.trim().toUpperCase();
+    const admission = admissionNo.trim();
 
-    // 1. Check if the code is valid at all
-    if (!resultCodes.includes(upperCaseAccessCode)) {
-      setError("Invalid result access code.");
-      return;
-    }
-
-    // 2. Check if the admission number is valid
-    const foundStudent = students.find(
-      (s) => s.admissionNo.toLowerCase() === admissionNo.toLowerCase()
-    );
-    if (!foundStudent) {
-      setError("No student found with that admission number.");
-      return;
-    }
-
-    // 3. Check localStorage for code claims
-    let codeMap: Record<string, string> = {};
-    const storedMap = localStorage.getItem("resultCodeMap");
-    if (storedMap) {
-      try {
-        codeMap = JSON.parse(storedMap);
-      } catch (e) {
-        console.error("Failed to parse resultCodeMap from localStorage", e);
-        // If map is corrupt, start fresh
-        codeMap = {};
+    try {
+      // 1. Validate the code exists in Firestore
+      const resultCode = await getResultCode(code);
+      if (!resultCode) {
+        setError("Invalid result access code.");
+        return;
       }
-    }
 
-    const claimedByStudentId = codeMap[upperCaseAccessCode];
-
-    if (claimedByStudentId) {
-      // Scenario A: Code is already claimed
-      if (claimedByStudentId === foundStudent.id) {
-        // Correct student is re-using the code, proceed
-        router.push(`/results/print?studentId=${foundStudent.id}`);
-      } else {
-        // Someone else has claimed this code
-        setError("This access code has already been used by another student.");
+      // 2. Find student by admission number
+      const student = await getStudentByAdmissionNo(admission);
+      if (!student) {
+        setError("No student found with that admission number.");
+        return;
       }
-    } else {
-      // Scenario B: Code is fresh
-      // Optional: Prevent a student from claiming multiple codes.
-      const studentHasClaimedCode = Object.values(codeMap).includes(foundStudent.id);
-      if (studentHasClaimedCode) {
+
+      // 3. Check if code is already claimed
+      if (resultCode.claimedByStudentId) {
+        if (resultCode.claimedByStudentId === student.id) {
+          // Same student re-using their code — allow it
+          router.push(`/results/print?studentId=${student.id}`);
+          return;
+        } else {
+          setError("This access code has already been used by another student.");
+          return;
+        }
+      }
+
+      // 4. Code is unclaimed — check if this student already claimed a different code
+      const alreadyClaimed = await hasStudentClaimedCode(student.id);
+      if (alreadyClaimed) {
         setError("You have already used a different code to check your result.");
         return;
       }
-      
-      // Claim the code for this student
-      const newCodeMap = { ...codeMap, [upperCaseAccessCode]: foundStudent.id };
-      localStorage.setItem("resultCodeMap", JSON.stringify(newCodeMap));
 
-      // Check if scores exist before redirecting
-      const hasScores = scores.some(score => score.studentId === foundStudent.id);
-      if (hasScores) {
-        router.push(`/results/print?studentId=${foundStudent.id}`);
-      } else {
-         setError(`No scores found for ${foundStudent.name}. Please contact administration.`);
+      // 5. Check student has scores
+      const scores = await getScoresForStudent(student.id);
+      if (scores.length === 0) {
+        setError(`No scores found for ${student.name}. Please contact administration.`);
+        return;
       }
+
+      // 6. Claim the code and redirect
+      await claimResultCode(code, student.id);
+      router.push(`/results/print?studentId=${student.id}`);
+
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -103,7 +97,7 @@ export default function StudentResultPage() {
         <CardHeader className="text-center pt-12">
           <Link href="/" className="absolute top-4 left-4">
             <Button variant="ghost" size="icon" aria-label="Back to home">
-                <ArrowLeft />
+              <ArrowLeft />
             </Button>
           </Link>
           <div className="flex justify-center items-center mb-4">
@@ -123,11 +117,12 @@ export default function StudentResultPage() {
               <Input
                 id="accessCode"
                 type="text"
-                placeholder="e.g., A1B2C3"
+                placeholder="e.g. A1B2C3"
                 value={accessCode}
                 onChange={(e) => setAccessCode(e.target.value)}
                 required
                 className="uppercase"
+                disabled={loading}
               />
             </div>
             <div className="space-y-2">
@@ -135,18 +130,26 @@ export default function StudentResultPage() {
               <Input
                 id="admissionNo"
                 type="text"
-                placeholder="e.g., ST001"
+                placeholder="e.g. ST001"
                 value={admissionNo}
                 onChange={(e) => setAdmissionNo(e.target.value)}
                 required
+                disabled={loading}
               />
             </div>
-            <Button type="submit" className="w-full">
+
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading
+                ? <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                : null}
               Check Result
             </Button>
           </form>
+
           {error && (
-            <p className="text-sm font-medium text-destructive mt-4 text-center">{error}</p>
+            <p className="text-sm font-medium text-destructive mt-4 text-center">
+              {error}
+            </p>
           )}
         </CardContent>
         <CardFooter />
